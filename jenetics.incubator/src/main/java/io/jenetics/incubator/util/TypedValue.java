@@ -48,7 +48,7 @@ import org.jspecify.annotations.Nullable;
  * {@snippet lang=java:
  * record User(String value) implements TypedValue<String, User> {}
  * // or
- * record CustomerId(String value) implements TypedValue<String, CostumerId> {}
+ * record CustomerId(String value) implements TypedValue<String, CustomerId> {}
  * }
  * The {@link TypedValue} interface makes the purpose of the wrapper record clear.
  *
@@ -74,7 +74,7 @@ import org.jspecify.annotations.Nullable;
  * String value = null; // @replace substring='null' replacement="..."
  * User user = box(value, User::new);
  * // or
- * User user = box(value, User.class);
+ * user = box(value, User.class);
  * }
  * <p><b>Null-safe unboxing</b></p>
  * {@snippet lang=java:
@@ -86,7 +86,7 @@ import org.jspecify.annotations.Nullable;
  * Existing boxed values can easily be changed with the {@link #with(Function)}
  * method, if the box isn't {@code null}.
  * {@snippet lang=java:
- * Millis ms = new Millis(1000L)
+ * Millis ms = new Millis(1000L);
  * ms = ms.with(v -> v*10);
  * }
  * If the box might be {@code null}, the box value can be changed with the

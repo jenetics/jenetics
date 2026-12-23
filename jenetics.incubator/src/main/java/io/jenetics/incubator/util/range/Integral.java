@@ -131,7 +131,7 @@ public interface Integral<T> extends Comparator<T> {
 	 * {@link #distance(Object, Object)} between {@code a} and the returned
 	 * element will be {@code n}.
 	 * {@snippet lang=java:
-	 * final Integral&lt;MyType> witness = null; // @replace substring='null' replacement="..."
+	 * final Integral<MyType> witness = null; // @replace substring='null' replacement="..."
 	 * final MyType value = null; // @replace substring='null' replacement="..."
 	 * final MyType result = witness.next(value, 100);
 	 * assert witness.distance(value, result) == 100;

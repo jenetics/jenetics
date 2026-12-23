@@ -44,9 +44,9 @@ import java.util.function.Function;
  * );
  *
  * final var it = new BreathFirstIterator<>(
- *     PathValue.of(book),
- *     Properties::extract,
- *     property -> PathValue.of(property.path(), property.value().value()),
+ *     PathValue.<Object>of(book),
+ *     Properties::list,
+ *     property -> PathValue.of(property.path(), property.value()),
  *     PathValue::value
  * );
  *

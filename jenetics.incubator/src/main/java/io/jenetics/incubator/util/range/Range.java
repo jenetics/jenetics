@@ -37,11 +37,11 @@ import static java.util.function.Predicate.not;
  * which allows to define huge sets with minimal storage requirements. E.g, a
  * set of alle {@link Integer} elements can be defined as follows:
  * {@snippet lang=java:
- * final Range<Integer> integers = Range.INTEGER.dense(
+ * final DenseRange<Integer> integers = Range.INTEGER.dense(
  *     Integer.MIN_VALUE,
  *     Integer.MAX_VALUE
  * );
- * assert integers.size() == 4294967295;
+ * assert integers.size() == 4294967295L;
  * assert integers.contains(Integer.MIN_VALUE);
  * assert integers.contains(42);
  * assert !integers.contains(Integer.MAX_VALUE);

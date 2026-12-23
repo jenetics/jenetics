@@ -53,17 +53,17 @@ import io.jenetics.internal.util.Lifecycle.IOValue;
  * file.
  * {@snippet lang="java":
  * // Write three string objects to the given path and read them again.
- * Serializer.write(path, List.of("1", "2", "3"));
+ * Serializer.write(List.of("1", "2", "3"), path);
  * List<Object> objects = Serializer.readAllObjects(path);
  * assert objects.equals(List.of("1", "2", "3"));
  *
  * // Append another two-string object to the same file.
- * Serializer.write(path, List.of("4", "5"));
+ * Serializer.write(List.of("4", "5"), path);
  * objects = Serializer.readAllObjects(path);
  * assert objects.equals(List.of("1", "2", "3", "4", "5"));
  *
  * // Truncates the content of an existing file.
- * Serializer.write(path, List.of("6", "7", "8"), TRUNCATE_EXISTING);
+ * Serializer.write(List.of("6", "7", "8"), path, TRUNCATE_EXISTING);
  * objects = Serializer.readAllObjects(path);
  * assert objects.equals(List.of("6", "7", "8"));
  * }
@@ -215,17 +215,17 @@ public final class Serializer {
 	 * to the stream, the {@code append} flag must be set to {@code false}.
 	 * {@snippet lang="java":
 	 * final var output = new ByteArrayOutputStream();
-	 * Serializer.write(output, List.of("1", "2", "3"), false);
+	 * Serializer.write(List.of("1", "2", "3"), output, false);
 	 *
 	 * var input = new ByteArrayInputStream(output.toByteArray());
-	 * final List<Object> objects = Serializer.readAllObjects(output);
+	 * var objects = Serializer.readAllObjects(input);
 	 * assert objects.equals(List.of("1", "2", "3"));
 	 * }
 	 *
 	 * When writing additional objects to the same output stream, the
 	 * {@code append} must be set to {@code true}.
 	 * {@snippet lang="java":
-	 * Serializer.write(output, List.of("4", "5"), true);
+	 * Serializer.write(List.of("4", "5"), output, true);
 	 * input = new ByteArrayInputStream(output.toByteArray());
 	 * objects = Serializer.readAllObjects(input);
 	 * assert objects.equals(List.of("1", "2", "3", "4", "5"));
@@ -288,7 +288,7 @@ public final class Serializer {
 	 * {@snippet lang="java":
 	 * // Write three string objects to the given file. The file is created if
 	 * // it does not exist or appended if the file already exists.
-	 * Serializer.write(path, List.of("1", "2", "3"));
+	 * Serializer.write(List.of("1", "2", "3"), path);
 	 * }
 	 *
 	 * Truncating an existing file:
@@ -296,7 +296,8 @@ public final class Serializer {
 	 * // Write three string objects to the given file. The file is truncated if
 	 * // it exists or created if the file doesn't exist.
 	 * Serializer.write(
-	 *     path, List.of("1", "2", "3"),
+	 *     List.of("1", "2", "3"), path,
+	 *     StandardOpenOption.CREATE,
 	 *     StandardOpenOption.TRUNCATE_EXISTING
 	 * );
 	 * }
