@@ -19,7 +19,7 @@
  */
 
 /**
- * <h1>Description</h1>
+ * <h2>Description</h2>
  * This package contains classes for working with <em>structural</em> types. In
  * contrast to <a href="https://www.scala-lang.org/">Scale</a>, Java has no such
  * feature as structural types. In Java, all types are nominal, which means,
@@ -30,7 +30,7 @@
  * and API gap between JSON objects, as defined in OpenAPI specifications and
  * Java's nominal type system.
  *
- * <h2>"Structural" types</h2>
+ * <h3>"Structural" types</h3>
  * Interfaces have the greatest flexibility, when it comes to flexibility and
  * extensibility. That's why Java interfaces are used to simulate structural
  * types. There are no (tagging) interfaces or annotation a structural type must
@@ -58,7 +58,7 @@
  * ) implements Ticket {}
  * }
  *
- * <h2>"Structural" type builder</h2>
+ * <h3>"Structural" type builder</h3>
  * Structural types defines only accessors to their components. Changing the
  * component values is done via a builder interface and the corresponding
  * builder methods. Builder methods have the following properties:

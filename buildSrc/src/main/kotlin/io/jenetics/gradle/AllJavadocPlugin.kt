@@ -22,9 +22,11 @@ package io.jenetics.gradle
 import io.jenetics.gradle.dsl.allJava
 import io.jenetics.gradle.dsl.compileClasspath
 import io.jenetics.gradle.dsl.isModule
+import io.jenetics.gradle.dsl.main
 import io.jenetics.gradle.dsl.moduleName
 import io.jenetics.gradle.dsl.snippetClasses
 import io.jenetics.gradle.dsl.snippetPathString
+import io.jenetics.gradle.dsl.sourceSets
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.provider.ListProperty
@@ -131,6 +133,11 @@ class AllJavadocPlugin : Plugin<Project> {
 					if (isModule) {
 						opts.addStringsOption("-module-source-path")
 							.value = listOf("${moduleName}=${projectDir}/src/main/java")
+					} else {
+						// Makes the classes, which are excluded from the Javadoc,
+						// available for the documented classes.
+						opts.addPathOption("sourcepath")
+							.value = sourceSets.main.java.srcDirs.toList()
 					}
 
 					doLast {

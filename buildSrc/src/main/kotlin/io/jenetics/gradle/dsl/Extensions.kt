@@ -60,15 +60,17 @@ fun Project.testClasses(projectName: String): SourceSetOutput {
  * Gets the module name of the project, as configured in the build file.
  */
 var Project.moduleName: String
-	get() = if (this.isModule) this.extra.get("moduleName").toString()
+	get() = if (this.extra.has("moduleName")) this.extra.get("moduleName").toString()
 			else this.name
 	set(value) = this.extra.set("moduleName", value)
 
 /**
- * Checks if the project is configured as a module.
+ * Checks if the project is a Java module, which means that its main source set
+ * contains a `module-info.java` file. Configuring a [moduleName] is not enough.
  */
 val Project.isModule: Boolean
-	get() = this.extra.has("moduleName")
+	get() = this.sourceSets.main.java.srcDirs
+		.any { it.resolve("module-info.java").isFile }
 
 /**
  * Gets all Java sources of the project.

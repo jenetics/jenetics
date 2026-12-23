@@ -35,7 +35,7 @@ public final class Erf {
 
 	/**
 	 * Calculates an approximation of {@code erf}: erf(x) = 2/&radic;&pi;
-	 * <sub>0</sub>&int;<sup>x</sup> e<sup>-t<sup>2</sup></sup>dt,
+	 * <sub>0</sub>&int;<sup>x</sup> e<sup>-t&sup2;</sup>dt,
 	 * with a maximum relative error less than 2<sup>-53</sup>
 	 * (~ 1.1*10<sup>-16</sup>) in absolute value.
 	 *
@@ -57,7 +57,7 @@ public final class Erf {
 	/**
 	 * Calculates an approximation of the complementary error function
 	 * {@code erfc}: erfc(x) = 2/&radic;&pi; <sub>x</sub>&int;<sup>&infin;
-	 * </sup> e<sup>-t<sup>2</sup></sup>dt = 1 - {@link #erf(double) erf(x)},
+	 * </sup> e<sup>-t&sup2;</sup>dt = 1 - {@link #erf(double) erf(x)},
 	 * with a maximum relative error less than 2<sup>-53</sup>
 	 * (~ 1.1*10<sup>-16</sup>) in absolute value.
 	 *

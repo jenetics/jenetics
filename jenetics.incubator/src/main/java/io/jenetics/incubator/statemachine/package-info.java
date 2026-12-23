@@ -34,7 +34,7 @@
  *         elements of S.</li>
  * </ul>
  *
- * <h1>Architecture</h1>
+ * <h2>Architecture</h2>
  *
  * The static definition of the {@link Fsm} is separated from the actual
  * execution. Executing an FSM is essentially means the transformation of a
@@ -51,7 +51,7 @@
  * the separation of the FSN <strong>definition</strong> from its
  * <strong>execution</strong>.</blockquote>
  *
- * <h2>Defining an FSM</h2>
+ * <h3>Defining an FSM</h3>
  *
  * The {@link Fsm} record implements the FSM quintuple. Since the {@link Fsm} is
  * immutable, it can be shared between threads and can be used for arbitrary
@@ -89,7 +89,7 @@
  * <blockquote><strong>Note:</strong> The {@link Fsm} implements the static
  * definition of the state machine.</blockquote>
  *
- * <h2>Execution</h2>
+ * <h3>Execution</h3>
  *
  * A {@link Stepper} executes the state machine and holds the current state.
  * Calling {@link Stepper#next(Fsm.Signal)} applies one signal and returns the
@@ -127,7 +127,7 @@
  * <blockquote><strong>Note:</strong> The {@link Stepper} is the low level
  * building block of the FSM execution.</blockquote>
  *
- * <h2>Streams and Reactive Use</h2>
+ * <h3>Streams and Reactive Use</h3>
  *
  * For stream processing, {@link Fsm#transitions(java.util.function.Supplier)}
  * returns a gatherer that enriches a signal stream with the matching
@@ -164,7 +164,7 @@
  * <blockquote><strong>Note:</strong> The {@link SignalPublisher} lets you execute
  * the FSM in a <em>reactive</em> manner.</blockquote>
  *
- * <h2>Observing Transitions</h2>
+ * <h3>Observing Transitions</h3>
  *
  * {@link OberservableStepper} wraps an existing stepper and notifies registered
  * listeners whenever the wrapped stepper performs a transition. It can also

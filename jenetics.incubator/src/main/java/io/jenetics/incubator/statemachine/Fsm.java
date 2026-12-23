@@ -52,7 +52,7 @@ import java.util.stream.Gatherer;
  *
  * A {@link Fsm} instance is usually created as static constant.
  *
- * <h1>State machine</h1>
+ * <h2>State machine</h2>
  *
  * Since the FSM is immutable, it can be defined as static constant and shared
  * between different threads and executions.
@@ -82,7 +82,7 @@ import java.util.stream.Gatherer;
  * );
  * }
  *
- * <h1>State transition</h1>
+ * <h2>State transition</h2>
  *
  * The {@link Fsm} class itself doesn't hold any mutable state. This is the
  * responsibility of the {@link Stepper} class, which maintains a mutable state
