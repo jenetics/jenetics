@@ -27,6 +27,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
@@ -352,6 +353,33 @@ public class CsvSupportTest {
 				System.out.println("Time: " + time); // Time: 1350
 				System.setProperty("output", Long.toString(count));
 			}
+		}
+	}
+
+	@Test
+	public void parallelLines() {
+		final List<String> expected = IntStream.range(0, 50_000)
+			.mapToObj(i -> i + ",\"a\n" + i + "\"")
+			.toList();
+		final var csv = String.join("\n", expected);
+
+		try (var lines = CsvSupport.lines(new StringReader(csv))) {
+			assertThat(lines.parallel().toList()).isEqualTo(expected);
+		}
+	}
+
+	@Test
+	public void parallelRows() {
+		final List<List<String>> expected = IntStream.range(0, 50_000)
+			.mapToObj(i -> List.of(Integer.toString(i), "a," + i))
+			.toList();
+		final var csv = expected.stream()
+			.map(CsvSupport::join)
+			.collect(CsvSupport.toCsv());
+
+		try (var rows = CsvSupport.rows(new StringReader(csv))) {
+			assertThat(rows.parallel().map(List::of).toList())
+				.isEqualTo(expected);
 		}
 	}
 

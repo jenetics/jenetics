@@ -27,12 +27,14 @@ import java.io.UncheckedIOException;
 import java.nio.CharBuffer;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Objects;
+import java.util.Spliterator;
+import java.util.Spliterators;
+import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.function.Supplier;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
 import io.jenetics.internal.util.Lifecycle.IOValue;
 
@@ -282,8 +284,10 @@ public final class CsvSupport {
 	 * @throws NullPointerException if the given {@code reader} is {@code null}
 	 */
 	public static Stream<String[]> rows(final Readable reader) {
-		final var splitter = new LineSplitter();
-		return lines(reader).map(splitter::split);
+		// The line splitter is not thread-safe, but the returned stream might be
+		// processed in parallel.
+		final var splitter = ThreadLocal.withInitial(LineSplitter::new);
+		return lines(reader).map(line -> splitter.get().split(line));
 	}
 
 	/**
@@ -592,17 +596,32 @@ public final class CsvSupport {
 				final var source = new CharCursor(rdr);
 				final var line = new CharAppender();
 
-				final Supplier<String> nextLine = () -> {
-					line.reset();
-					try {
-						return nextLine(source, line) ? line.toString() : null;
-					} catch (IOException e) {
-						throw new UncheckedIOException(e);
+				// The source is only accessed by the 'tryAdvance' method, which
+				// is never called concurrently. The 'trySplit' method of the
+				// base class also uses it for creating the line batches.
+				final var lines = new Spliterators.AbstractSpliterator<String>(
+					Long.MAX_VALUE,
+					Spliterator.ORDERED | Spliterator.NONNULL
+				) {
+					@Override
+					public boolean tryAdvance(final Consumer<? super String> action) {
+						requireNonNull(action);
+
+						line.reset();
+						try {
+							if (!nextLine(source, line)) {
+								return false;
+							}
+						} catch (IOException e) {
+							throw new UncheckedIOException(e);
+						}
+
+						action.accept(line.toString());
+						return true;
 					}
 				};
 
-				return Stream.generate(nextLine)
-					.takeWhile(Objects::nonNull);
+				return StreamSupport.stream(lines, false);
 			});
 
 			return result.get().onClose(() ->
@@ -682,8 +701,9 @@ public final class CsvSupport {
 	 * {@snippet class="Snippets" region="LineSplitterSnippets.projectingSplit"}
 	 *
 	 * @implNote
-	 * The split {@code String[]} array will contain {@code null} value instead
-	 * of empty strings.
+	 * Empty columns are returned as empty strings. The split {@code String[]}
+	 * array will only contain {@code null} values for <em>projected</em> columns,
+	 * which don't exist in the split line.
 	 *
 	 * @apiNote
 	 * A line splitter ist <b>not</b> thread-safe and can't be shared between
@@ -785,8 +805,9 @@ public final class CsvSupport {
 		 * Splitting the given CSV {@code line} into its columns.
 		 *
 		 * @implNote
-		 * The split {@code String[]} array will never contain {@code null} values.
-		 * Empty columns will be returned as empty strings.
+		 * Empty columns are returned as empty strings. The split {@code String[]}
+		 * array will only contain {@code null} values for <em>projected</em>
+		 * columns, which don't exist in the given {@code line}.
 		 *
 		 * @param line the CSV line to split
 		 * @return the split CSV columns
