@@ -67,7 +67,7 @@ public class EvolutionResume {
 		System.out.println("Starting evolution with existing result.");
 
 		return (last != null ? ENGINE.stream(last) : ENGINE.stream())
-			.limit(r -> proceed.get())
+			.limit(_ -> proceed.get())
 			.collect(EvolutionResult.toBestEvolutionResult());
 	}
 

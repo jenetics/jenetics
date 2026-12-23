@@ -61,7 +61,7 @@ public final class ElementProperty
 	 */
 	private boolean write(final Object value) {
 		try {
-			if (param.accessor() instanceof Accessor.Writable(var getter, var setter)) {
+			if (param.accessor() instanceof Accessor.Writable(_, var setter)) {
 				setter.set(value);
 				return true;
 			} else {
@@ -69,7 +69,7 @@ public final class ElementProperty
 			}
 		} catch (VirtualMachineError | LinkageError e) {
 			throw e;
-		} catch (Throwable e) {
+		} catch (Throwable _) {
 			return false;
 		}
 	}

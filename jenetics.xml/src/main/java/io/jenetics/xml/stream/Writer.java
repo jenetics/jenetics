@@ -155,7 +155,7 @@ public interface Writer<T> {
 		final String name,
 		final Object value
 	) {
-		return attr(name).map(data -> value);
+		return attr(name).map(_ -> value);
 	}
 
 

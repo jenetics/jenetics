@@ -122,7 +122,7 @@ public final class Props {
 					final var value = unwrap(invoke(desc.getReadMethod(), bean));
 					return PathValue.of(path.append(desc.getName()), value);
 				});
-		} catch (IntrospectionException e) {
+		} catch (IntrospectionException _) {
 			return Stream.empty();
 		}
 	}

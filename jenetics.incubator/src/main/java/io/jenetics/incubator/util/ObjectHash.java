@@ -270,7 +270,7 @@ public final class ObjectHash {
 	void main() {
 		final var foo = new Foo("asdf", 1, 2, 4);
 
-		final var fields = fields(foo.getClass(), f -> true);
+		final var fields = fields(foo.getClass(), _ -> true);
 		fields.forEach(System.out::println);
 	}
 

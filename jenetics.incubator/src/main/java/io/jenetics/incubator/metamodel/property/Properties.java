@@ -220,19 +220,19 @@ public final class Properties {
 			: param.declosed();
 
 		return switch (param.type()) {
-			case ArrayType t -> new ArrayProperty(prm);
-			case BeanType t -> new BeanProperty(prm);
-			case ComponentType t -> new ComponentProperty(
+			case ArrayType _ -> new ArrayProperty(prm);
+			case BeanType _ -> new BeanProperty(prm);
+			case ComponentType _ -> new ComponentProperty(
 				prm,
 				(StructType)ModelType.of(prm.getClass())
 			);
-			case ElementType t -> new ElementProperty(prm);
+			case ElementType _ -> new ElementProperty(prm);
 			case IndexType t -> new IndexProperty(prm, t);
-			case ListType t -> new ListProperty(prm);
-			case MapType t -> new MapProperty(prm);
-			case OptionalType t -> new OptionalProperty(prm);
-			case RecordType t -> new RecordProperty(prm);
-			case SetType t -> new SetProperty(prm);
+			case ListType _ -> new ListProperty(prm);
+			case MapType _ -> new MapProperty(prm);
+			case OptionalType _ -> new OptionalProperty(prm);
+			case RecordType _ -> new RecordProperty(prm);
+			case SetType _ -> new SetProperty(prm);
 		};
 	}
 
@@ -303,7 +303,7 @@ public final class Properties {
 				)
 			)
 			.reduce((a, b) -> path -> a.test(path) || b.test(path))
-			.orElse(a -> true);
+			.orElse(_ -> true);
 
 		return entry -> filter.test(entry.path());
 	}

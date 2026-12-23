@@ -656,8 +656,8 @@ final class ListResult implements ReaderResult {
 
 	@Override
 	public void put(final Object value) {
-		if (value instanceof List) {
-			_value.addAll((List<?>)value);
+		if (value instanceof List<?> list) {
+			_value.addAll(list);
 		} else {
 			_value.add(value);
 		}

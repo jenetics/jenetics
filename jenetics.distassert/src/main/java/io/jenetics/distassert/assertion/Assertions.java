@@ -55,7 +55,7 @@ public final class Assertions {
 
 		private Interval range;
 		private HypothesisTester tester = PearsonsChiSquared.P0_05;
-		private Consumer<String> logger = message -> {};
+		private Consumer<String> logger = _ -> {};
 
 		private HistogramAssert(final Histogram histogram) {
 			this.histogram = requireNonNull(histogram);

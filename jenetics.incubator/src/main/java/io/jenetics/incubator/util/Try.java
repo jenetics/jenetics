@@ -67,14 +67,14 @@ public sealed interface Try<T, E extends Throwable> {
 	default T orElse(final T defaultValue) {
 		return switch (this) {
 			case Success(var value) -> value;
-			case Failure(var error) -> defaultValue;
+			case Failure(_) -> defaultValue;
 		};
 	}
 
 	default T orElseGet(final Supplier<? extends T> supplier) {
 		return switch (this) {
 			case Success(var value) -> value;
-			case Failure(var error) -> supplier.get();
+			case Failure(_) -> supplier.get();
 		};
 	}
 

@@ -118,8 +118,8 @@ public record Description(
 					tpe
 				)
 			);
-			case ElementType t -> Stream.empty();
-			case EnclosedType t -> Stream.empty();
+			case ElementType _ -> Stream.empty();
+			case EnclosedType _ -> Stream.empty();
 		};
 	}
 

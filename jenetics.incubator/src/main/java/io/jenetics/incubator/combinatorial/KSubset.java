@@ -147,7 +147,7 @@ public final class KSubset implements Iterable<int[]>, Comparator<int[]> {
 	private static long size(final int n, final int k) {
 		try {
 			return BinomialCoefficient.apply(n, k);
-		} catch (ArithmeticException e) {
+		} catch (ArithmeticException _) {
 			throw new IllegalArgumentException(
 				"KSubset[" + "n=" + n + ", " + "k=" + k + ']' + " to big."
 			);

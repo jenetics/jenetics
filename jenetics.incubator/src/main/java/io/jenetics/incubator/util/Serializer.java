@@ -415,7 +415,7 @@ public final class Serializer {
 					}
 
 					return _oin.readObject();
-				} catch (EOFException|ClassNotFoundException e) {
+				} catch (EOFException|ClassNotFoundException _) {
 					return null;
 				} catch (IOException e) {
 					throw new UncheckedIOException(e);

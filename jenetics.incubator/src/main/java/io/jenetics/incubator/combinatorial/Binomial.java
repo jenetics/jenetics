@@ -33,7 +33,7 @@ public interface Binomial {
 	static OptionalLong size(final int n, final int k) {
 		try {
 			return OptionalLong.of(BinomialCoefficient.apply(n, k));
-		} catch (ArithmeticException e) {
+		} catch (ArithmeticException _) {
 			return OptionalLong.empty();
 		}
 	}
