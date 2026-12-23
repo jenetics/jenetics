@@ -29,6 +29,9 @@ import io.jenetics.gradle.dsl.snippetPathString
 import io.jenetics.gradle.dsl.sourceSets
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.attributes.LibraryElements
+import org.gradle.api.attributes.Usage
+import org.gradle.api.file.FileCollection
 import org.gradle.api.plugins.JavaPlugin
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
@@ -37,6 +40,7 @@ import org.gradle.api.tasks.javadoc.Javadoc
 import org.gradle.api.tasks.util.PatternFilterable
 import org.gradle.external.javadoc.StandardJavadocDocletOptions
 import org.gradle.kotlin.dsl.create
+import org.gradle.kotlin.dsl.named
 import org.gradle.kotlin.dsl.register
 import org.gradle.kotlin.dsl.withType
 import org.gradle.language.base.plugins.LifecycleBasePlugin
@@ -91,13 +95,15 @@ class AllJavadocPlugin : Plugin<Project> {
 			val modules: List<Project> = extensions.modules.get()
 				.map { project.project(it) }
 
+			val modulesClasspath = modulesClasspath(project, modules)
+
 			project.tasks.register("alljavadoc", Javadoc::class.java) {
 				modularity.inferModulePath.set(true)
 
 				source += modules.allJava.matching {
 					extensions.files.orNull?.invoke(this)
 				}
-				classpath += modules.compileClasspath
+				classpath += modulesClasspath
 
 				val opts = options as StandardJavadocDocletOptions
 
@@ -157,6 +163,36 @@ class AllJavadocPlugin : Plugin<Project> {
 			}
 		}
     }
+
+	/**
+	 * Creates the classpath of the given modules as configuration of the given
+	 * project. Resolving the configurations of the modules directly, from a task
+	 * of a different project, is not allowed by Gradle and fails for parallel
+	 * builds.
+	 */
+	private fun modulesClasspath(project: Project, modules: List<Project>): FileCollection {
+		project.pluginManager.apply("jvm-ecosystem")
+
+		val dependencies = modules
+			.map { project.dependencies.project(mapOf("path" to it.path)) }
+			.toTypedArray()
+
+		// The root project has the same coordinates as the 'jenetics' module. With
+		// a non-detached configuration, the module would be replaced by the root
+		// project and its JAR would be missing.
+		return project.configurations.detachedConfiguration(*dependencies).apply {
+			attributes {
+				attribute(
+					Usage.USAGE_ATTRIBUTE,
+					project.objects.named<Usage>(Usage.JAVA_RUNTIME)
+				)
+				attribute(
+					LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE,
+					project.objects.named<LibraryElements>(LibraryElements.JAR)
+				)
+			}
+		}
+	}
 
 	/**
 	 * The external Javadoc snippets are compiled by their own task. They are not

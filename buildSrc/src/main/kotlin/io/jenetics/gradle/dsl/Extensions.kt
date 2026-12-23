@@ -88,12 +88,6 @@ val Project.compileClasspath: FileCollection
 	get() = this.sourceSets.main.compileClasspath
 
 /**
- * Gets the combined classpath from a list of projects.
- */
-val List<Project>.compileClasspath: FileCollection
-	get() = this.map { it.compileClasspath }.reduce { a, b -> a.plus(b) }
-
-/**
  * Gets all source directories of the project.
  */
 val Project.sourceDirs: List<File>
