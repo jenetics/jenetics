@@ -85,9 +85,9 @@ public final class Writers {
 	 * }
 	 *
 	 * <b>XML output</b>
-	 * <pre> {@code
+	 * {@snippet lang="xml":
 	 * <bit-chromosome length="20" ones-probability="0.5">11100011101011001010</bit-chromosome>
-	 * } </pre>
+	 * }
 	 *
 	 * @author <a href="mailto:franz.wilhelmstoetter@gmail.com">Franz Wilhelmstötter</a>
 	 * @version 3.9
@@ -154,12 +154,12 @@ public final class Writers {
 	 * }
 	 *
 	 * <b>XML output</b>
-	 * <pre> {@code
+	 * {@snippet lang="xml":
 	 * <character-chromosome length="4">
-	 *     <valid-alleles>ABCDEFGHIJKLMNOPQRSTUVWXYZ<valid-alleles>
+	 *     <valid-alleles>ABCDEFGHIJKLMNOPQRSTUVWXYZ</valid-alleles>
 	 *     <alleles>ASDF</alleles>
 	 * </character-chromosome>
-	 * } </pre>
+	 * }
 	 */
 	public static final class CharacterChromosome {
 		private CharacterChromosome() {}
@@ -240,7 +240,7 @@ public final class Writers {
 	 *
 	 * <p>
 	 * <b>XML template</b>
-	 * <pre> {@code
+	 * {@snippet lang="xml":
 	 * <root-name length="3">
 	 *     <min>aaa</min>
 	 *     <max>zzz</max>
@@ -250,7 +250,7 @@ public final class Writers {
 	 *         <allele>ggg</allele>
 	 *     </alleles>
 	 * </root-name>
-	 * } </pre>
+	 * }
 	 */
 	public static final class BoundedChromosome {
 		private BoundedChromosome() {}
@@ -310,7 +310,7 @@ public final class Writers {
 	 * }
 	 *
 	 * <b>XML output</b>
-	 * <pre> {@code
+	 * {@snippet lang="xml":
 	 * <int-chromosome length="3">
 	 *     <min>-2147483648</min>
 	 *     <max>2147483647</max>
@@ -320,7 +320,7 @@ public final class Writers {
 	 *         <allele>-88668137</allele>
 	 *     </alleles>
 	 * </int-chromosome>
-	 * } </pre>
+	 * }
 	 */
 	public static final class IntegerChromosome {
 		private IntegerChromosome() {}
@@ -431,7 +431,7 @@ public final class Writers {
 	 * }
 	 *
 	 * <b>XML output</b>
-	 * <pre> {@code
+	 * {@snippet lang="xml":
 	 * <long-chromosome length="3">
 	 *     <min>-9223372036854775808</min>
 	 *     <max>9223372036854775807</max>
@@ -441,7 +441,7 @@ public final class Writers {
 	 *         <allele>6053786736809578435</allele>
 	 *     </alleles>
 	 * </long-chromosome>
-	 * } </pre>
+	 * }
 	 */
 	public static final class LongChromosome {
 		private LongChromosome() {}
@@ -549,7 +549,7 @@ public final class Writers {
 	 * }
 	 *
 	 * <b>XML output</b>
-	 * <pre> {@code
+	 * {@snippet lang="xml":
 	 * <double-chromosome length="3">
 	 *     <min>0.0</min>
 	 *     <max>1.0</max>
@@ -559,7 +559,7 @@ public final class Writers {
 	 *         <allele>0.43947528327497376</allele>
 	 *     </alleles>
 	 * </double-chromosome>
-	 * } </pre>
+	 * }
 	 */
 	public static final class DoubleChromosome
 		//extends WriterProvider<io.jenetics.DoubleChromosome>
@@ -678,7 +678,7 @@ public final class Writers {
 	 * }
 	 *
 	 * <b>XML output</b>
-	 * <pre> {@code
+	 * {@snippet lang="xml":
 	 * <permutation-chromosome length="5">
 	 *     <valid-alleles type="java.lang.Integer">
 	 *         <allele>0</allele>
@@ -687,9 +687,9 @@ public final class Writers {
 	 *         <allele>3</allele>
 	 *         <allele>4</allele>
 	 *     </valid-alleles>
-	 *     <order>2 1 3 5 4</order>
+	 *     <order>1 0 2 4 3</order>
 	 * </permutation-chromosome>
-	 * } </pre>
+	 * }
 	 */
 	public static final class PermutationChromosome {
 		private PermutationChromosome() {}
@@ -744,7 +744,7 @@ public final class Writers {
 		 * }
 		 *
 		 * Example output:
-		 * <pre> {@code
+		 * {@snippet lang="xml":
 		 * <permutation-chromosome length="15">
 		 *     <valid-alleles type="java.lang.Double">
 		 *         <allele>0.27251556008507416</allele>
@@ -765,7 +765,7 @@ public final class Writers {
 		 *     </valid-alleles>
 		 *     <order>13 12 4 6 8 14 7 2 11 5 3 0 9 10 1</order>
 		 * </permutation-chromosome>
-		 * } </pre>
+		 * }
 		 *
 		 * @param <A> the allele type
 		 * @return a new permutation chromosome writer
@@ -900,7 +900,7 @@ public final class Writers {
 	 * }
 	 *
 	 * <b>XML output</b>
-	 * <pre> {@code
+	 * {@snippet lang="xml":
 	 * <genotype length="2" ngenes="5">
 	 *     <double-chromosome length="3">
 	 *         <min>0.0</min>
@@ -917,10 +917,10 @@ public final class Writers {
 	 *         <alleles>
 	 *             <allele>0.4026521545744768</allele>
 	 *             <allele>0.36137605952663554</allele>
-	 *         <alleles>
+	 *         </alleles>
 	 *     </double-chromosome>
 	 * </genotype>
-	 * } </pre>
+	 * }
 	 */
 	public static final class Genotype {
 		private Genotype() {}
@@ -1057,7 +1057,7 @@ public final class Writers {
 	 * }
 	 * }
 	 *
-	 * <pre> {@code
+	 * {@snippet lang="xml":
 	 * <genotypes length="1">
 	 *     <genotype length="2" ngenes="5">
 	 *         <double-chromosome length="3">
@@ -1075,11 +1075,11 @@ public final class Writers {
 	 *             <alleles>
 	 *                 <allele>0.4026521545744768</allele>
 	 *                 <allele>0.36137605952663554</allele>
-	 *             <alleles>
+	 *             </alleles>
 	 *         </double-chromosome>
 	 *     </genotype>
 	 * </genotypes>
-	 * } </pre>
+	 * }
 	 */
 	public static final class Genotypes {
 		private Genotypes() {}

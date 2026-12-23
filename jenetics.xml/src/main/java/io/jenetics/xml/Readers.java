@@ -74,9 +74,9 @@ public final class Readers {
 	 * bit-chromosomes.
 	 * <p>
 	 * <b>XML</b>
-	 * <pre> {@code
+	 * {@snippet lang="xml":
 	 * <bit-chromosome length="20" ones-probability="0.5">11100011101011001010</bit-chromosome>
-	 * } </pre>
+	 * }
 	 */
 	public static final class BitChromosome {
 		private BitChromosome() {}
@@ -123,12 +123,12 @@ public final class Readers {
 	 * Reader methods for {@link io.jenetics.CharacterChromosome} objects.
 	 * <p>
 	 * <b>XML format</b>
-	 * <pre> {@code
+	 * {@snippet lang="xml":
 	 * <character-chromosome length="4">
-	 *     <valid-alleles>ABCDEFGHIJKLMNOPQRSTUVWXYZ<valid-alleles>
+	 *     <valid-alleles>ABCDEFGHIJKLMNOPQRSTUVWXYZ</valid-alleles>
 	 *     <alleles>ASDF</alleles>
 	 * </character-chromosome>
-	 * } </pre>
+	 * }
 	 */
 	public static final class CharacterChromosome {
 		private CharacterChromosome() {}
@@ -177,7 +177,7 @@ public final class Readers {
 	 * Reader methods for {@link io.jenetics.BoundedChromosome} objects.
 	 * <p>
 	 * <b>XML format</b>
-	 * <pre> {@code
+	 * {@snippet lang="xml":
 	 * <root-name length="3">
 	 *     <min>aaa</min>
 	 *     <max>zzz</max>
@@ -187,7 +187,7 @@ public final class Readers {
 	 *         <allele>ggg</allele>
 	 *     </alleles>
 	 * </root-name>
-	 * } </pre>
+	 * }
 	 */
 	public static final class BoundedChromosome {
 		private BoundedChromosome() {}
@@ -255,7 +255,7 @@ public final class Readers {
 	 * Reader methods for {@link io.jenetics.IntegerChromosome} objects.
 	 * <p>
 	 * <b>XML format</b>
-	 * <pre> {@code
+	 * {@snippet lang="xml":
 	 * <int-chromosome length="3">
 	 *     <min>-2147483648</min>
 	 *     <max>2147483647</max>
@@ -265,7 +265,7 @@ public final class Readers {
 	 *         <allele>-88668137</allele>
 	 *     </alleles>
 	 * </int-chromosome>
-	 * } </pre>
+	 * }
 	 */
 	public static final class IntegerChromosome {
 		private IntegerChromosome() {}
@@ -318,7 +318,7 @@ public final class Readers {
 	 * Reader methods for {@link io.jenetics.LongChromosome} objects.
 	 * <p>
 	 * <b>XML format</b>
-	 * <pre> {@code
+	 * {@snippet lang="xml":
 	 * <long-chromosome length="3">
 	 *     <min>-9223372036854775808</min>
 	 *     <max>9223372036854775807</max>
@@ -328,7 +328,7 @@ public final class Readers {
 	 *         <allele>6053786736809578435</allele>
 	 *     </alleles>
 	 * </long-chromosome>
-	 * } </pre>
+	 * }
 	 */
 	public static final class LongChromosome {
 		private LongChromosome() {}
@@ -381,7 +381,7 @@ public final class Readers {
 	 * Reader methods for {@link io.jenetics.DoubleChromosome} objects.
 	 * <p>
 	 * <b>XML format</b>
-	 * <pre> {@code
+	 * {@snippet lang="xml":
 	 * <double-chromosome length="3">
 	 *     <min>0.0</min>
 	 *     <max>1.0</max>
@@ -391,7 +391,7 @@ public final class Readers {
 	 *         <allele>0.43947528327497376</allele>
 	 *     </alleles>
 	 * </double-chromosome>
-	 * }</pre>
+	 * }
 	 */
 	public static final class DoubleChromosome {
 		private DoubleChromosome() {}
@@ -444,7 +444,7 @@ public final class Readers {
 	 * Reader methods for {@link io.jenetics.PermutationChromosome} objects.
 	 * <p>
 	 * <b>XML format</b>
-	 * <pre> {@code
+	 * {@snippet lang="xml":
 	 * <permutation-chromosome length="5">
 	 *     <valid-alleles type="java.lang.Integer">
 	 *         <allele>0</allele>
@@ -453,9 +453,9 @@ public final class Readers {
 	 *         <allele>3</allele>
 	 *         <allele>4</allele>
 	 *     </valid-alleles>
-	 *     <order>2 1 3 5 4</order>
+	 *     <order>1 0 2 4 3</order>
 	 * </permutation-chromosome>
-	 * } </pre>
+	 * }
 	 */
 	public static final class PermutationChromosome {
 		private PermutationChromosome() {}
@@ -530,7 +530,7 @@ public final class Readers {
 	 * Writer methods for {@link io.jenetics.Genotype} objects.
 	 * <p>
 	 * <b>XML format</b>
-	 * <pre> {@code
+	 * {@snippet lang="xml":
 	 * <genotype length="2" ngenes="5">
 	 *     <double-chromosome length="3">
 	 *         <min>0.0</min>
@@ -547,10 +547,10 @@ public final class Readers {
 	 *         <alleles>
 	 *             <allele>0.4026521545744768</allele>
 	 *             <allele>0.36137605952663554</allele>
-	 *         <alleles>
+	 *         </alleles>
 	 *     </double-chromosome>
 	 * </genotype>
-	 * } </pre>
+	 * }
 	 */
 	public static final class Genotype {
 		private Genotype() {}
@@ -641,7 +641,7 @@ public final class Readers {
 	 * {@link io.jenetics.Genotype} objects.
 	 * <p>
 	 * <b>XML format</b>
-	 * <pre> {@code
+	 * {@snippet lang="xml":
 	 * <genotypes length="1">
 	 *     <genotype length="2" ngenes="5">
 	 *         <double-chromosome length="3">
@@ -659,11 +659,11 @@ public final class Readers {
 	 *             <alleles>
 	 *                 <allele>0.4026521545744768</allele>
 	 *                 <allele>0.36137605952663554</allele>
-	 *             <alleles>
+	 *             </alleles>
 	 *         </double-chromosome>
 	 *     </genotype>
 	 * </genotypes>
-	 * } </pre>
+	 * }
 	 */
 	public static final class Genotypes {
 		private Genotypes() {}

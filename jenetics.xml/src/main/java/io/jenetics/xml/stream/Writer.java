@@ -29,7 +29,7 @@ import javax.xml.stream.XMLStreamWriter;
 /**
  * XML writer interface, used for writing objects in XML format. The following
  * XML will show the marshaled representation of an {@code IntegerChromosome}.
- * <pre> {@code
+ * {@snippet lang="xml":
  * <int-chromosome length="3">
  *     <min>-2147483648</min>
  *     <max>2147483647</max>
@@ -39,7 +39,7 @@ import javax.xml.stream.XMLStreamWriter;
  *         <allele>-88668137</allele>
  *     </alleles>
  * </int-chromosome>
- * } </pre>
+ * }
  *
  * The XML has been written by the following {@code Writer} definition.
  * {@snippet lang="java":
@@ -264,9 +264,9 @@ public interface Writer<T> {
 	 * Adds an XML prolog element written by the given {@code writer}. The default
 	 * values for encoding and version are set to "UTF-8" and "1.0", respectively.
 	 *
-	 * <pre> {@code
+	 * {@snippet lang="xml":
 	 * <?xml version="1.0" encoding="UTF-8"?>
-	 * } </pre>
+	 * }
 	 *
 	 * @param writer the root element writer
 	 * @param <T> the writer data type
