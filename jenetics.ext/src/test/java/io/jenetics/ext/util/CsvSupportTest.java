@@ -26,7 +26,9 @@ import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Random;
 import java.util.stream.IntStream;
 
 import org.testng.annotations.DataProvider;
@@ -380,6 +382,42 @@ public class CsvSupportTest {
 		try (var rows = CsvSupport.rows(new StringReader(csv))) {
 			assertThat(rows.parallel().map(List::of).toList())
 				.isEqualTo(expected);
+		}
+	}
+
+	@Test
+	public void joinSingleEmptyColumn() {
+		assertThat(CsvSupport.join("")).isEqualTo("\"\"");
+		assertThat(CsvSupport.join(new Object[] {null})).isEqualTo("\"\"");
+		assertThat(CsvSupport.join(List.of())).isEmpty();
+		assertThat(CsvSupport.join("", "")).isEqualTo(",");
+		assertThat(new ColumnJoiner(Quote.ZERO).join(List.of(""))).isEmpty();
+	}
+
+	@Test
+	public void rfc4180RoundTrip() {
+		final var random = new Random(4180);
+		final var alphabet = "ab ,\"\r\n";
+
+		for (int i = 0; i < 2_000; ++i) {
+			final var columns = random.nextInt(1, 5);
+			final List<List<String>> rows = random.ints(random.nextInt(1, 10), 0, 6)
+				.mapToObj(length -> IntStream.range(0, columns)
+					.mapToObj(c -> random.ints(random.nextInt(length + 1), 0, alphabet.length())
+						.mapToObj(k -> alphabet.substring(k, k + 1))
+						.reduce("", String::concat))
+					.toList())
+				.toList();
+
+			final var csv = rows.stream()
+				.map(CsvSupport::join)
+				.collect(CsvSupport.toCsv());
+
+			// The line break after the last record is optional.
+			for (var text : List.of(csv, csv.substring(0, csv.length() - 2))) {
+				assertThat(CsvSupport.parse(text).stream().map(Arrays::asList).toList())
+					.isEqualTo(rows);
+			}
 		}
 	}
 

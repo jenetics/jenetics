@@ -70,6 +70,22 @@ import io.jenetics.internal.util.Lifecycle.IOValue;
  * Another example is to parse double values, which are given as CSV string and
  * use this data for running a regression analysis.
  * {@snippet class="Snippets" region="DoublesParsingSnippets.parseDoubles"}
+ * <p>
+ * <b>RFC-4180 compatibility</b>
+ * <p>
+ * With the default separator, quote and line break, the created CSV conforms to
+ * <a href="https://tools.ietf.org/html/rfc4180">RFC-4180</a>, except that
+ * control characters, like tabs, and non-ASCII characters are also allowed. It
+ * is the responsibility of the caller to write rows with the same number of
+ * columns. Reading is more lenient than the RFC:
+ * <ul>
+ *     <li>Besides {@code CRLF}, single {@code CR} and {@code LF} characters are
+ *     also treated as line breaks.</li>
+ *     <li>Empty lines are skipped, and are not treated as records with one empty
+ *     column. When writing, such records are created as quoted, empty columns
+ *     ({@code ""}), which preserves them when they are read again.</li>
+ *     <li>The rows may have a different number of columns.</li>
+ * </ul>
  *
  * @see <a href="https://tools.ietf.org/html/rfc4180">RFC-4180</a>
  *
@@ -532,7 +548,8 @@ public final class CsvSupport {
 	 * @apiNote
 	 * This reader obeys <em>escaped</em> line breaks according
 	 * <a href="https://tools.ietf.org/html/rfc4180">RFC-4180</a>. It is
-	 * thread-safe and can be shared between different reading threads.
+	 * thread-safe and can be shared between different reading threads. Empty
+	 * lines are skipped.
 	 *
 	 * @version 8.1
 	 * @since 8.1
@@ -1222,12 +1239,20 @@ public final class CsvSupport {
 		private String join0(final Iterable<?> cols) {
 			final var row = new StringBuilder();
 			final var it = cols.iterator();
+			int count = 0;
 			while (it.hasNext()) {
 				final var column = it.next();
+				++count;
 				row.append(param.escape(column));
 				if (it.hasNext()) {
 					row.append(param.separator);
 				}
+			}
+
+			// A single empty column must be quoted. Otherwise, it can't be
+			// distinguished from an empty line, which is skipped when reading.
+			if (count == 1 && row.isEmpty() && param.quote != Quote.ZERO.value) {
+				row.append(param.quote).append(param.quote);
 			}
 
 			return row.toString();
