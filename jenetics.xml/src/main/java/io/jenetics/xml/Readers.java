@@ -56,7 +56,7 @@ import io.jenetics.xml.stream.XML;
  *     Readers.Genotype.reader(Readers.BitChromosome.reader());
  *
  * final Reader<Genotype<IntegerGene>> igr =
- *     Writers.Genotype.reader(Readers.IntegerChromosome.reader());
+ *     Readers.Genotype.reader(Readers.IntegerChromosome.reader());
  *
  * final Reader<Genotype<DoubleGene>> dgr =
  *     Readers.Genotype.reader(Readers.DoubleChromosome.reader());

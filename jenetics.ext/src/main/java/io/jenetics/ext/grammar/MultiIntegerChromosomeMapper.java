@@ -66,7 +66,7 @@ import io.jenetics.ext.grammar.Cfg.Rule;
  *
  * {@snippet lang="java":
  * final Cfg<String> cfg = Bnf.parse(null); // @replace substring='null' replacement="..."
- * final Codec<List<Terminal<String>>, IntegerGene> codec = new Mapper<>(
+ * final Codec<List<Terminal<String>>, IntegerGene> codec = new MultiIntegerChromosomeMapper<>(
  *     cfg,
  *     // The chromosome length is 10 times the
  *     // number of rule alternatives.

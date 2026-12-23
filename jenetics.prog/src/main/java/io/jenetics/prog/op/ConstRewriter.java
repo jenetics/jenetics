@@ -36,9 +36,11 @@ import io.jenetics.ext.util.TreeNode;
  * The following example shows how to use the rewriter for a double operation
  * tree:
  * {@snippet lang="java":
- * final TreeNode<Op<Double>> tree = MathExpr.parseTree("1 + 2 + 3 + 4");
+ * final TreeNode<Op<Double>> tree = TreeNode.ofTree(
+ *     MathExpr.parseTree("1 + 2 + 3 + 4")
+ * );
  * ConstRewriter.ofType(Double.class).rewrite(tree);
- * assert tree.getValue().equals(Const.of(10.0));
+ * assert tree.value().equals(Const.of(10.0));
  * }
  *
  * @param <T> the operation type the rewriter is working on

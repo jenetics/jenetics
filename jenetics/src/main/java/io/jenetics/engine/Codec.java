@@ -49,7 +49,7 @@ import io.jenetics.util.ISeq;
  *         final Engine<DoubleGene, Double> engine = Engine
  *              // Create an Engine.Builder with the "pure" fitness function
  *              // and the appropriate Codec.
- *             .build(RealFunction::eval, Codecs.ofScalar(new DoubleRange(0, 2*PI)))
+ *             .builder(RealFunction::eval, Codecs.ofScalar(new DoubleRange(0, 2*PI)))
  *             .build();
  *         // ...
  *     }
@@ -304,7 +304,7 @@ public interface Codec<T, G extends Gene<?, G>> {
 	 * {@snippet lang="java":
 	 * final Codec<LocalDate, LongGene> dateCodec = Codec.of(
 	 *     Genotype.of(LongChromosome.of(0, 10_000)),
-	 *     gt -> LocalDate.ofEpochDay(gt.getGene().longValue())
+	 *     gt -> LocalDate.ofEpochDay(gt.gene().longValue())
 	 * );
 	 *
 	 * final Codec<Duration, LongGene> durationCodec = Codec.combine(

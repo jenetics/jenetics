@@ -96,9 +96,11 @@ public final class MathExpr
 	 * This tree-rewriter rewrites constant expressions to its single value.
 	 *
 	 * {@snippet lang="java":
-	 * final TreeNode<Op<Double>> tree = MathExpr.parseTree("1 + 2*(6 + 7)");
+	 * final TreeNode<Op<Double>> tree = TreeNode.ofTree(
+	 *     MathExpr.parseTree("1 + 2*(6 + 7)")
+	 * );
 	 * MathExpr.CONST_REWRITER.rewrite(tree);
-	 * assertEquals(tree.getValue(), Const.of(27.0));
+	 * assertEquals(tree.value(), Const.of(27.0));
 	 * }
 	 *
 	 * @since 5.0

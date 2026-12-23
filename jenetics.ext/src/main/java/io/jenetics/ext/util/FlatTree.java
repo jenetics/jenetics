@@ -70,7 +70,7 @@ public interface FlatTree<V, T extends FlatTree<V, T>> extends Tree<V, T> {
 	 * Return the whole flattened tree values in breadth-first order. This is
 	 * equivalent to
 	 * {@snippet lang="java":
-	 * final ISeq<T> seq = getRoot().breadthFirstStream()
+	 * final ISeq<T> seq = root().breadthFirstStream()
 	 *     .collect(ISeq.toISeq());
 	 * }
 	 *

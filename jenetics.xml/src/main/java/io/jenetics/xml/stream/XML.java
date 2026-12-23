@@ -45,7 +45,7 @@ import javax.xml.stream.XMLStreamException;
  * Create a new XML stream reader:
  * {@snippet lang="java":
  * try (AutoCloseableXMLStreamWriter xml = XML.writer(out)) {
- *     writer.write(value, xml);
+ *     writer.write(xml, value);
  * }
  * }
  *
@@ -53,7 +53,7 @@ import javax.xml.stream.XMLStreamException;
  * {@snippet lang="java":
  * final String indent = "    ";
  * try (AutoCloseableXMLStreamWriter xml = XML.writer(out, indent)) {
- *     writer.write(value, xml);
+ *     writer.write(xml, value);
  * }
  * }
  *
@@ -102,7 +102,7 @@ public final class XML {
 	 * </em>
 	 * {@snippet lang="java":
 	 * try (AutoCloseableXMLStreamWriter xml = XML.writer(out, "    ")) {
-	 *     writer.write(value, xml);
+	 *     writer.write(xml, value);
 	 * }
 	 * }
 	 *
@@ -137,7 +137,7 @@ public final class XML {
 	 * </em>
 	 * {@snippet lang="java":
 	 * try (AutoCloseableXMLStreamWriter xml = XML.writer(out)) {
-	 *     writer.write(value, xml);
+	 *     writer.write(xml, value);
 	 * }
 	 * }
 	 *

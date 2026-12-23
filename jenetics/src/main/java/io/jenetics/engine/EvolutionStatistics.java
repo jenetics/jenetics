@@ -49,7 +49,7 @@ import io.jenetics.stat.MinMax;
  *     .peek(statistics)
  *     .collect(toBestPhenotype());
  *
- * System.println(statistics);
+ * System.out.println(statistics);
  * }
  *
  * <b>Example output</b>

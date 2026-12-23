@@ -46,14 +46,14 @@ import io.jenetics.xml.stream.XML;
  * This class contains static fields and methods for creating chromosome- and
  * genotype writers for different gene types.
  * {@snippet lang="java":
- * final Writer<Genotype<BitGene> bgw =
- *     Writers.Genotype.writer(Writers.BitChromosome.writer()));
+ * final Writer<Genotype<BitGene>> bgw =
+ *     Writers.Genotype.writer(Writers.BitChromosome.writer());
  *
  * final Writer<Genotype<IntegerGene>> igw =
- *     Writers.Genotype.writer(Writers.IntegerChromosome.writer()));
+ *     Writers.Genotype.writer(Writers.IntegerChromosome.writer());
  *
  * final Writer<Genotype<DoubleGene>> dgw =
- *     Writers.Genotype.writer(Writers.DoubleChromosome.writer()));
+ *     Writers.Genotype.writer(Writers.DoubleChromosome.writer());
  * }
  *
  * This class also contains some helper methods, which makes it easier to write
@@ -80,7 +80,7 @@ public final class Writers {
 	 * {@snippet lang="java":
 	 * final BitChromosome value = BitChromosome.of(20, 0.5);
 	 * try (AutoCloseableXMLStreamWriter xml = XML.writer(System.out, "    ")) {
-	 *     Writers.BitChromosome.writer().write(value, xml);
+	 *     Writers.BitChromosome.writer().write(xml, value);
 	 * }
 	 * }
 	 *
@@ -149,7 +149,7 @@ public final class Writers {
 	 * {@snippet lang="java":
 	 * final CharacterChromosome value = CharacterChromosome.of("ASDF", CharSeq.of("A-Z"));
 	 * try (AutoCloseableXMLStreamWriter xml = XML.writer(System.out, "    ")) {
-	 *     Writers.CharacterChromosome.writer().write(value, xml);
+	 *     Writers.CharacterChromosome.writer().write(xml, value);
 	 * }
 	 * }
 	 *
@@ -305,7 +305,7 @@ public final class Writers {
 	 * final IntegerChromosome value = IntegerChromosome
 	 *     .of(Integer.MIN_VALUE, Integer.MAX_VALUE, 3);
 	 * try (AutoCloseableXMLStreamWriter xml = XML.writer(System.out, "    ")) {
-	 *     Writers.IntegerChromosome.writer().write(value, xml);
+	 *     Writers.IntegerChromosome.writer().write(xml, value);
 	 * }
 	 * }
 	 *
@@ -426,7 +426,7 @@ public final class Writers {
 	 * final LongChromosome value = LongChromosome
 	 *     .of(Long.MIN_VALUE, Long.MAX_VALUE, 3);
 	 * try (AutoCloseableXMLStreamWriter xml = XML.writer(System.out, "    ")) {
-	 *     Writers.LongChromosome.writer().write(value, xml);
+	 *     Writers.LongChromosome.writer().write(xml, value);
 	 * }
 	 * }
 	 *
@@ -544,7 +544,7 @@ public final class Writers {
 	 * {@snippet lang="java":
 	 * final DoubleChromosome value = DoubleChromosome.of(0.0, 1.0, 3);
 	 * try (AutoCloseableXMLStreamWriter xml = XML.writer(System.out, "    ")) {
-	 *     Writers.DoubleChromosome.writer().write(value, xml);
+	 *     Writers.DoubleChromosome.writer().write(xml, value);
 	 * }
 	 * }
 	 *
@@ -673,7 +673,7 @@ public final class Writers {
 	 *     Writers.PermutationChromosome.writer();
 	 *
 	 * try (AutoCloseableXMLStreamWriter xml = XML.writer(System.out, "    ")) {
-	 *     Writers.PermutationChromosome.writer().write(value, xml);
+	 *     writer.write(xml, value);
 	 * }
 	 * }
 	 *
@@ -740,7 +740,7 @@ public final class Writers {
 		 * this method is equivalent to:
 		 * {@snippet lang="java":
 		 * final Writer<PermutationChromosome<Double>> writer =
-		 *     PermutationChromosome.write(text().map(Objects::toString));
+		 *     Writers.PermutationChromosome.writer(text().map(Objects::toString));
 		 * }
 		 *
 		 * Example output:
@@ -895,7 +895,7 @@ public final class Writers {
 	 *     Writers.Genotype.writer(Writers.DoubleChromosome.writer());
 	 *
 	 * try (AutoCloseableXMLStreamWriter xml = XML.writer(System.out, "    ")) {
-	 *     writer.write(value, xml);
+	 *     writer.write(xml, gt);
 	 * }
 	 * }
 	 *
@@ -1053,7 +1053,7 @@ public final class Writers {
 	 *     Writers.Genotypes.writer(Writers.DoubleChromosome.writer());
 	 *
 	 * try (AutoCloseableXMLStreamWriter xml = XML.writer(System.out, "    ")) {
-	 *     writer.write(asList(value), xml);
+	 *     writer.write(xml, List.of(gt));
 	 * }
 	 * }
 	 *

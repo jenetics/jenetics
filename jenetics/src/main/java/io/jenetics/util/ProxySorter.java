@@ -146,7 +146,7 @@ public final class ProxySorter {
 	 * final double[] array = null; // @replace substring='null' replacement="..."
 	 * final int[] sorted = ProxySorter.sort(
 	 *     array, 5, array.length,
-	 *     (a, i, j) -> Doubler.compare(a[i], a[j])
+	 *     (a, i, j) -> Double.compare(a[i], a[j])
 	 * );
 	 * for (int i : sorted) {
 	 *     System.out.println(array[i]);
@@ -183,7 +183,7 @@ public final class ProxySorter {
 	 * final double[] array = null; // @replace substring='null' replacement="..."
 	 * final int[] sorted = ProxySorter.sort(
 	 *     array, array.length,
-	 *     (a, i, j) -> Doubler.compare(a[i], a[j])
+	 *     (a, i, j) -> Double.compare(a[i], a[j])
 	 * );
 	 * for (int i : sorted) {
 	 *     System.out.println(array[i]);

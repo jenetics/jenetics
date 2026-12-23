@@ -46,11 +46,11 @@ import javax.xml.stream.XMLStreamWriter;
  * final Writer<IntegerChromosome> writer =
  *     elem("int-chromosome",
  *         attr("length").map(ch -> ch.length()),
- *         elem("min", Writer.<Integer>text().map(ch -> ch.getMin())),
- *         elem("max", Writer.<Integer>text().map(ch -> ch.getMax())),
+ *         elem("min", Writer.<Integer>text().map(ch -> ch.min())),
+ *         elem("max", Writer.<Integer>text().map(ch -> ch.max())),
  *         elem("alleles",
  *             elems("allele",  Writer.<Integer>text())
- *                 .map(ch -> ISeq.of(ch).map(g -> g.getAllele()))
+ *                 .map(ch -> ISeq.of(ch).map(g -> g.allele()))
  *         )
  *     );
  * }
@@ -59,7 +59,7 @@ import javax.xml.stream.XMLStreamWriter;
  * {@snippet lang="java":
  * final IntegerChromosome ch = IntegerChromosome.of(MIN_VALUE, MAX_VALUE, 3);
  * try (AutoCloseableXMLStreamWriter xml = XML.writer(out, indent)) {
- *     write(ch, xml);
+ *     writer.write(xml, ch);
  * }
  * }
  *
