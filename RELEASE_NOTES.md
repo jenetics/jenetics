@@ -1,5 +1,45 @@
 ## Release notes
 
+### [9.2.0](https://github.com/jenetics/jenetics/releases/tag/v9.2.0)
+
+#### Improvements
+
+* Use modern Java features in the published modules.
+* Add `Histogram.print` methods to the `io.jenetics.distassert` module, for printing histograms to the console.
+
+#### Bugs
+
+* [#970](https://github.com/jenetics/jenetics/pull/970): Fix mean calculation in `SimulatedBinaryCrossover`. The created genes are now centered on the mean of the parents.
+
+#### AI-assisted improvements
+
+The following changes have been created with the assistance of [Claude Code](https://claude.com/claude-code).
+
+_Library_
+
+* Fix parallel processing of the `CsvSupport` line and row streams.
+* Improve RFC-4180 compatibility of `CsvSupport`. Rows with a single empty column are no longer lost when reading them back.
+
+_Documentation_
+
+* Fix outdated Javadoc examples and convert the remaining examples to code snippets.
+* Add Javadoc descriptions for the published modules.
+
+_Statistical tests (`io.jenetics.distassert`)_
+
+* Observations with samples outside the histogram interval are now rejected. Use `ignoringResidual()` for disabling this check.
+* Merge histogram buckets with small expected counts in the chi-squared tests, and consider estimated parameters in the degrees of freedom.
+* Fix Yates's correction, which rejected valid observations with small expected counts.
+* Fix `LinearDistribution.cdf()`, `EmpiricalDistribution.pdf()`, the handling of positive infinity in histograms and distributions restricted to an infinite range.
+* Use statistically independent samples for the selector tests, and test the alteration count of the `MeanAlterer` against the binomial distribution.
+
+_Build_
+
+* Compile the Javadoc snippets in a separate `compileSnippets` task, which is part of the `check` task.
+* Fix the `alljavadoc` task for parallel builds and the `javadoc` task of the incubator module.
+* Fix missing `Automatic-Module-Name` manifest entry for projects without module descriptor.
+* Fix build and Javadoc warnings.
+
 ### [9.1.0](https://github.com/jenetics/jenetics/releases/tag/v9.1.0)
 
 #### Improvements
