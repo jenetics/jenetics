@@ -20,6 +20,7 @@
 package io.jenetics.distassert.assertion;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.Random;
 
@@ -37,6 +38,8 @@ import io.jenetics.distassert.observation.Histogram;
 import io.jenetics.distassert.observation.Histogram.Buckets;
 import io.jenetics.distassert.observation.Histogram.Partition;
 import io.jenetics.distassert.observation.Interval;
+import io.jenetics.distassert.observation.Sample;
+import io.jenetics.distassert.observation.Sampler;
 
 /**
  * @author <a href="mailto:franz.wilhelmstoetter@gmail.com">Franz Wilhelmstötter</a>
@@ -145,6 +148,47 @@ public class ChiSquaredTest {
 		if (tester instanceof PearsonsChiSquared) {
 			assertThat(rate).isGreaterThan(0.03);
 		}
+	}
+
+	@Test
+	public void rejectionRateOfEstimatedNormal() {
+		final var random = new Random(123);
+		final var partition = Partition.of(-4, 4, 12);
+		final int runs = 2_000;
+
+		int rejected = 0;
+		for (int i = 0; i < runs; ++i) {
+			final var observation = Sampler.observe(
+				Sample.repeat(1_000, samples ->
+					samples.accept(random.nextGaussian())
+				),
+				partition
+			);
+			try {
+				Assertions.assertThat(observation).ignoringResidual().isNormal();
+			} catch (AssertionError e) {
+				++rejected;
+			}
+		}
+
+		assertThat((double)rejected/runs).isBetween(0.03, 0.07);
+	}
+
+	@Test
+	public void estimatedParametersReduceDegreesOfFreedom() {
+		// Three cells: testable without, but not with two estimated parameters.
+		final var observation = histogram(3, 30, 40, 30);
+		final var hypothesis = new UniformDistribution(new Interval(0, 3));
+		final var tester = PearsonsChiSquared.P0_05;
+
+		assertThat(tester.test(observation, hypothesis, 0))
+			.isInstanceOf(Accept.class);
+		assertThat(tester.test(observation, hypothesis, 1))
+			.isInstanceOf(Accept.class);
+		assertThat(tester.test(observation, hypothesis, 2).message())
+			.startsWith("Can't test");
+		assertThatThrownBy(() -> tester.test(observation, hypothesis, -1))
+			.isInstanceOf(IllegalArgumentException.class);
 	}
 
 	@DataProvider

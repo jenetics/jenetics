@@ -30,6 +30,7 @@ import java.util.stream.IntStream;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
+import io.jenetics.distassert.assertion.PearsonsChiSquared;
 import io.jenetics.distassert.distribution.EmpiricalDistribution;
 import io.jenetics.distassert.observation.Observer;
 import io.jenetics.internal.util.Named;
@@ -79,11 +80,11 @@ public class BoltzmannSelectorTest
 		final var observation = Observer
 			.using(new StableRandomExecutor(seed))
 			.observe(
-				SelectorTester.sampler(
+				SelectorTester.independentSampler(
 					new BoltzmannSelector<>(b),
 					opt,
 					POPULATION_COUNT,
-					50
+					2_000
 				)
 			);
 
@@ -92,7 +93,10 @@ public class BoltzmannSelectorTest
 			expected.value
 		);
 
-		assertThat(observation).follows(distribution);
+		// The small p-value accounts for the number of tested distributions.
+		assertThat(observation)
+			.usingHypothesisTester(new PearsonsChiSquared(0.001))
+			.follows(distribution);
 	}
 
 	@DataProvider(name = "expectedDistribution")

@@ -111,11 +111,11 @@ public class RouletteWheelSelectorTest
 		final var observation = Observer
 			.using(new StableRandomExecutor(1234561))
 			.observe(
-				SelectorTester.sampler(
+				SelectorTester.independentSampler(
 					new RouletteWheelSelector<>(),
 					opt,
 					POPULATION_COUNT,
-					50
+					2_000
 				)
 			);
 

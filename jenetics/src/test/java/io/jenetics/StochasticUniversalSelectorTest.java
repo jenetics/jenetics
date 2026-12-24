@@ -115,11 +115,11 @@ public class StochasticUniversalSelectorTest
 		final var observation = Observer
 			.using(new StableRandomExecutor(1))
 			.observe(
-				SelectorTester.sampler(
+				SelectorTester.independentSampler(
 					new StochasticUniversalSelector<>(),
 					opt,
 					POPULATION_COUNT,
-					50
+					2_000
 				)
 			);
 

@@ -133,6 +133,13 @@ public final class Assertions {
 		 *         {@link #ignoringResidual() ignored}
 		 */
 		public void follows(final Distribution hypothesis) {
+			follows(hypothesis, 0);
+		}
+
+		final void follows(
+			final Distribution hypothesis,
+			final int estimatedParameters
+		) {
 			final var residual = histogram.residual();
 			if (!ignoreResidual && !residual.equals(Histogram.Residual.EMPTY)) {
 				throw new AssertionError(
@@ -146,7 +153,7 @@ public final class Assertions {
 				range != null ? range : hypothesis.domain()
 			);
 
-			switch (tester.test(histogram, distribution)) {
+			switch (tester.test(histogram, distribution, estimatedParameters)) {
 				case Reject r -> throw new AssertionError(r.message());
 				case Accept a -> logger.accept(a.message());
 			}
@@ -213,12 +220,19 @@ public final class Assertions {
 			return this;
 		}
 
+		/**
+		 * Checks if the observation follows a normal distribution, where the
+		 * mean and the standard deviation are estimated from the samples. The
+		 * two estimated parameters reduce the degrees of freedom of the
+		 * hypothesis test.
+		 */
 		public void isNormal() {
 			final var statistics = observation.statistics();
-			follows(new NormalDistribution(
+			final var hypothesis = new NormalDistribution(
 				statistics.mean(),
 				Math.sqrt(statistics.variance())
-			));
+			);
+			follows(hypothesis, 2);
 		}
 
 	}

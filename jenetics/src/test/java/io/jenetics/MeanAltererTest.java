@@ -27,6 +27,8 @@ import org.testng.Assert;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
+import io.jenetics.distassert.assertion.PearsonsChiSquared;
+import io.jenetics.distassert.distribution.EmpiricalDistribution;
 import io.jenetics.distassert.observation.Histogram;
 import io.jenetics.distassert.observation.Observer;
 import io.jenetics.distassert.observation.Sample;
@@ -84,7 +86,28 @@ public class MeanAltererTest extends AltererTester {
 				Histogram.Partition.of(-0.5, npopulation + 0.5, npopulation + 1)
 			);
 
-		assertThat(observation).isNormal();
+		// Every individual is altered with probability p.
+		final var distribution = EmpiricalDistribution.of(
+			observation.histogram().partition(),
+			binomial(npopulation, p)
+		);
+
+		// The small p-value accounts for the number of tested parameters.
+		assertThat(observation)
+			.usingHypothesisTester(new PearsonsChiSquared(0.001))
+			.follows(distribution);
+	}
+
+	/**
+	 * Return the probabilities of the binomial distribution for 0 to n.
+	 */
+	private static double[] binomial(final int n, final double p) {
+		final var result = new double[n + 1];
+		result[0] = Math.pow(1 - p, n);
+		for (int k = 1; k <= n; ++k) {
+			result[k] = result[k - 1]*(n - k + 1)/k*p/(1 - p);
+		}
+		return result;
 	}
 
 	@DataProvider(name = "alterProbabilityParameters")

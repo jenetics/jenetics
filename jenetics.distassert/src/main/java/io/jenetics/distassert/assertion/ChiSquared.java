@@ -40,8 +40,32 @@ public interface ChiSquared extends HypothesisTester {
 
 	@Override
 	default Result test(final Histogram observation, final Distribution hypothesis) {
+		return test(observation, hypothesis, 0);
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * The degrees of freedom are reduced by the number of estimated parameters.
+	 *
+	 * @throws IllegalArgumentException if {@code estimatedParameters} is negative
+	 */
+	@Override
+	default Result test(
+		final Histogram observation,
+		final Distribution hypothesis,
+		final int estimatedParameters
+	) {
+		if (estimatedParameters < 0) {
+			throw new IllegalArgumentException(
+				"Number of estimated parameters must not be negative: %d."
+					.formatted(estimatedParameters)
+			);
+		}
+
 		final var chi2 = chiSquared(observation, hypothesis);
-		final var dof = degreesOfFreedom(observation, hypothesis);
+		final var dof = degreesOfFreedom(observation, hypothesis) -
+			estimatedParameters;
 
 		if (dof < 1 && Double.isFinite(chi2)) {
 			return new Reject(

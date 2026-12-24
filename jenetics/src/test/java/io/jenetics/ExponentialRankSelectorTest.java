@@ -30,6 +30,7 @@ import java.util.stream.IntStream;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
+import io.jenetics.distassert.assertion.PearsonsChiSquared;
 import io.jenetics.distassert.distribution.EmpiricalDistribution;
 import io.jenetics.distassert.observation.Observer;
 import io.jenetics.internal.util.Named;
@@ -65,11 +66,11 @@ public class ExponentialRankSelectorTest
 		final var observation = Observer
 			.using(new StableRandomExecutor(seed))
 			.observe(
-				SelectorTester.sampler(
+				SelectorTester.independentSampler(
 					new ExponentialRankSelector<>(c),
 					opt,
 					POPULATION_COUNT,
-					50
+					2_000
 				)
 			);
 
@@ -77,7 +78,9 @@ public class ExponentialRankSelectorTest
 			observation.histogram().partition(),
 			expected.value
 		);
+		// The small p-value accounts for the number of tested distributions.
 		assertThat(observation)
+			.usingHypothesisTester(new PearsonsChiSquared(0.001))
 			.follows(distribution);
 	}
 
