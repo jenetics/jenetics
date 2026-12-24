@@ -80,7 +80,8 @@ public class MeanAltererTest extends AltererTester {
 						.alterations();
 					samples.accept(alterations);
 				}),
-				Histogram.Partition.of(0, ngenes*nchromosomes*npopulation, 20)
+				// One bucket for every possible number of altered individuals.
+				Histogram.Partition.of(-0.5, npopulation + 0.5, npopulation + 1)
 			);
 
 		assertThat(observation).isNormal();

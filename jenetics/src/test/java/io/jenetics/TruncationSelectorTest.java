@@ -81,11 +81,11 @@ public class TruncationSelectorTest
 		final var observation = Observer
 			.using(new StableRandomExecutor(123456))
 			.observe(
-				SelectorTester.sampler(
+				SelectorTester.independentSampler(
 					new TruncationSelector<>(),
 					opt,
 					POPULATION_COUNT,
-					50
+					2_000
 				)
 			);
 
