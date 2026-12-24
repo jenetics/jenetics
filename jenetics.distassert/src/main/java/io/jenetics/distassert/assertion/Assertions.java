@@ -54,6 +54,7 @@ public final class Assertions {
 		private final Histogram histogram;
 
 		private Interval range;
+		private boolean ignoreResidual = false;
 		private HypothesisTester tester = PearsonsChiSquared.P0_05;
 		private Consumer<String> logger = _ -> {};
 
@@ -107,11 +108,39 @@ public final class Assertions {
 		}
 
 		/**
+		 * Ignore the samples which lie outside the histogram interval. By
+		 * default, an observation with a non-empty {@link Histogram#residual()}
+		 * is rejected, since these samples are not part of the hypothesis test.
+		 * Use this method if the histogram covers only a part of the sample
+		 * range on purpose.
+		 *
+		 * @since 9.2
+		 *
+		 * @return {@code this} assertion object
+		 */
+		public HistogramAssert ignoringResidual() {
+			this.ignoreResidual = true;
+			return this;
+		}
+
+		/**
 		 * Checks if the observation follows the given {@code hypothesis}.
 		 *
 		 * @param hypothesis the expected distribution
+		 * @throws AssertionError if the observation doesn't follow the given
+		 *         {@code hypothesis} or if it contains samples outside the
+		 *         histogram interval, and they are not explicitly
+		 *         {@link #ignoringResidual() ignored}
 		 */
 		public void follows(final Distribution hypothesis) {
+			final var residual = histogram.residual();
+			if (!ignoreResidual && !residual.equals(Histogram.Residual.EMPTY)) {
+				throw new AssertionError(
+					"Found samples outside the histogram interval %s: %s."
+						.formatted(histogram.interval(), residual)
+				);
+			}
+
 			final var distribution = RangedDistribution.of(
 				hypothesis,
 				range != null ? range : hypothesis.domain()
@@ -176,6 +205,12 @@ public final class Assertions {
 		@Override
 		public ObservationAssert withinRange(final double min, final double max) {
 			return withinRange(new Interval(min, max));
+		}
+
+		@Override
+		public ObservationAssert ignoringResidual() {
+			super.ignoringResidual();
+			return this;
 		}
 
 		public void isNormal() {

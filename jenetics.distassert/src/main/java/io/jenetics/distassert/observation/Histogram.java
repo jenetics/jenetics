@@ -177,12 +177,15 @@ public record Histogram(Buckets buckets, Residual residual) {
 			if (value < interval.min()) {
 				return -1;
 			}
-			if (value >= interval.max() && value != Double.POSITIVE_INFINITY) {
+			// An unbounded interval also contains the infinity value.
+			if (value >= interval.max() &&
+				interval.max() != Double.POSITIVE_INFINITY)
+			{
 				return size();
 			}
 
 			if (separators.length == 0) {
-				return interval.compareTo(value);
+				return 0;
 			}
 
 			int low = 0;

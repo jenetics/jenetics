@@ -51,6 +51,16 @@ range=Interval[min=-Infinity, max=Infinity]\
 
 ----
 
+Samples which lie outside the histogram interval let the assertion fail. If the histogram covers only a part of the sample range on purpose, this check must be disabled explicitly.
+
+[source,java]
+----
+assertThat(observation)
+    .ignoringResidual()
+    .withinRange(0, 100)
+    .isNormal(mean, stddev);
+----
+
 === Testing GA operators
 
 [source,java]
