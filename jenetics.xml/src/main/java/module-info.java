@@ -19,6 +19,14 @@
  */
 
 /**
+ * This module contains classes for reading and writing the <em>Jenetics</em>
+ * base data structures in XML format.
+ * <p>
+ * The {@link io.jenetics.xml.Writers} and {@link io.jenetics.xml.Readers}
+ * classes support the chromosomes of the base module and whole genotypes. The
+ * {@link io.jenetics.xml.stream} package contains the underlying API, which can
+ * be used for defining own XML readers and writers.
+ *
  * @author <a href="mailto:franz.wilhelmstoetter@gmail.com">Franz Wilhelmstötter</a>
  * @since 7.0
  */

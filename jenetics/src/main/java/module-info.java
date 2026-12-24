@@ -19,6 +19,16 @@
  */
 
 /**
+ * The base module of the <em>Jenetics</em> library, an Evolutionary Algorithm
+ * library written in Java.
+ * <p>
+ * It contains the domain classes, like {@link io.jenetics.Gene},
+ * {@link io.jenetics.Chromosome} and {@link io.jenetics.Genotype}, the standard
+ * selectors and alterers, and the evolution {@link io.jenetics.engine.Engine}.
+ * The evolution is executed as Java stream, the
+ * {@link io.jenetics.engine.EvolutionStream}. This module has no dependencies
+ * on other libraries.
+ *
  * @author <a href="mailto:franz.wilhelmstoetter@gmail.com">Franz Wilhelmstötter</a>
  * @since 7.0
  */

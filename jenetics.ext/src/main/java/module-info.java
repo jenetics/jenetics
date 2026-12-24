@@ -19,6 +19,15 @@
  */
 
 /**
+ * This module extends the <em>Jenetics</em> base module with non-standard
+ * genetic operators and data types.
+ * <p>
+ * It contains tree data structures, tree-based genes and chromosomes, a tree
+ * rewriting system and evolution engines, which can be concatenated. It also
+ * contains classes for solving multi-objective optimization problems
+ * ({@link io.jenetics.ext.moea MOEA}) and for doing Grammatical Evolution
+ * ({@link io.jenetics.ext.grammar GE}).
+ *
  * @author <a href="mailto:franz.wilhelmstoetter@gmail.com">Franz Wilhelmstötter</a>
  * @since 7.0
  */
