@@ -47,17 +47,17 @@ import io.jenetics.ext.util.TreeNode;
  * which must be matched, and a substitution pattern, which is expanded and
  * replaces the variables in the pattern. Some simple <em>arithmetic</em>
  * rewrite rules.
- * <pre> {@code
- *     add($x,0) -> $x
- *     mul($x,1) -> $x
- * } </pre>
+ * {@snippet lang="text":
+ * add($x,0) -> $x
+ * mul($x,1) -> $x
+ * }
  * The <em>substitution</em> pattern may only use variables, already defined in
  * the <em>match</em> pattern. So, the creation of the following rewrite rule s
  * would lead to an {@link IllegalArgumentException}:
- * <pre> {@code
- *     add($x,0) -> $y
- *     mul(0,1) -> mul($x,1)
- * } </pre>
+ * {@snippet lang="text":
+ * add($x,0) -> $y
+ * mul(0,1) -> mul($x,1)
+ * }
  *
  * @see <a href="https://en.wikipedia.org/wiki/Rewriting#Term_rewriting_systems">
  *      Tree rewriting systems</a>
@@ -181,10 +181,10 @@ public final class TreeRewriteRule<V> implements TreeRewriter<V>, Serializable {
 
 	/**
 	 * Compiles the string representation of a rewrite rule:
-	 * <pre> {@code
-	 *     add($x,0) -> $x
-	 *     mul($x,1) -> $x
-	 * } </pre>
+	 * {@snippet lang="text":
+	 * add($x,0) -> $x
+	 * mul($x,1) -> $x
+	 * }
 	 *
 	 * @param <V> the tree node type
 	 * @param rule the rewrite rule
@@ -219,10 +219,10 @@ public final class TreeRewriteRule<V> implements TreeRewriter<V>, Serializable {
 
 	/**
 	 * Compiles the string representation of a rewrite rule:
-	 * <pre> {@code
-	 *     add($x,0) -> $x
-	 *     mul($x,1) -> $x
-	 * } </pre>
+	 * {@snippet lang="text":
+	 * add($x,0) -> $x
+	 * mul($x,1) -> $x
+	 * }
 	 *
 	 * @param rule the rewrite rule
 	 * @return a new rewrite rule, compiled from the given rule string

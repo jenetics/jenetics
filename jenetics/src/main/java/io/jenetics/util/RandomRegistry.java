@@ -132,11 +132,11 @@ import java.util.random.RandomGeneratorFactory;
  * {@code L64X256MixRandom}. Via the system property
  * {@code io.jenetics.util.defaultRandomGenerator}, it is possible to use a
  * different random generator.
- * <pre>{@code
+ * {@snippet lang="shell":
  * java -Dio.jenetics.util.defaultRandomGenerator=L64X1024MixRandom \
  *      -cp jenetics-@__version__@.jar:app.jar \
  *          com.foo.bar.MyJeneticsApp
- * }</pre>
+ * }
  *
  * @see RandomGenerator
  * @see RandomGeneratorFactory
