@@ -71,6 +71,22 @@ tasks.register<Test>("statisticalTest") {
 	useTestNG { includeGroups(statistics) }
 	maxParallelForks = (Runtime.getRuntime().availableProcessors()/2).coerceIn(1, 8)
 
+	// Print the test count, for making skipped tests visible in the CI log.
+	addTestListener(object : TestListener {
+		override fun beforeSuite(suite: TestDescriptor) {}
+		override fun beforeTest(test: TestDescriptor) {}
+		override fun afterTest(test: TestDescriptor, result: TestResult) {}
+		override fun afterSuite(suite: TestDescriptor, result: TestResult) {
+			if (suite.parent == null) {
+				logger.lifecycle(
+					"Statistical tests: ${result.testCount} total, " +
+					"${result.failedTestCount} failed, " +
+					"${result.skippedTestCount} skipped."
+				)
+			}
+		}
+	})
+
 	// Not part of the coverage report.
 	extensions.configure<JacocoTaskExtension> { isEnabled = false }
 
