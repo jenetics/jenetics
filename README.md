@@ -320,6 +320,7 @@ _Library_
 
 * Fix parallel processing of the `CsvSupport` line and row streams.
 * Improve RFC-4180 compatibility of `CsvSupport`. Rows with a single empty column are no longer lost when reading them back.
+* Fix `Samplers.triangular`, which could return a value below the start point of the triangle.
 
 _Documentation_
 
@@ -329,6 +330,7 @@ _Documentation_
 _Statistical tests (`io.jenetics.distassert`)_
 
 * Add `DiscreteDistribution`, for testing counts, with a factory method for the binomial distribution.
+* Add `TriangularDistribution`, and use it for testing `Samplers.triangular`.
 * Observations with samples outside the histogram interval are now rejected. Use `ignoringResidual()` for disabling this check.
 * Merge histogram buckets with small expected counts in the chi-squared tests, and consider estimated parameters in the degrees of freedom.
 * Fix Yates's correction, which rejected valid observations with small expected counts.

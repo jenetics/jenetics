@@ -142,9 +142,7 @@ public final class Samplers {
 			final var r = random.nextDouble();
 
 			final double sample;
-			if (Double.compare(r, 0.0) == 0) {
-				sample = 0;
-			} else if (r < fc) {
+			if (r < fc) {
 				sample = a + sqrt(r*(b - a)*(c - a));
 			} else {
 				sample = b - sqrt((1 - r)*(b - a)*(b - c));
