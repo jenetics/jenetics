@@ -26,6 +26,7 @@ import org.testng.Assert;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
+import io.jenetics.distassert.distribution.DiscreteDistribution;
 import io.jenetics.util.ISeq;
 import io.jenetics.util.IntRange;
 import io.jenetics.util.MSeq;
@@ -38,6 +39,22 @@ public class ShiftMutatorTest extends MutatorTester {
 	@Override
 	public Alterer<DoubleGene, Double> newAlterer(double p) {
 		return new ShiftMutator<>(p);
+	}
+
+	@Override
+	protected DiscreteDistribution
+	chromosomeAlterations(final int ngenes, final double p) {
+		// Chromosomes with one gene are not altered.
+		if (ngenes == 1) {
+			return DiscreteDistribution.of(1);
+		}
+
+		// Number of ranges [a, b, c), 0 <= a < b < c <= ngenes, with length k.
+		final var counts = new double[ngenes + 1];
+		for (int k = 2; k <= ngenes; ++k) {
+			counts[k] = (k - 1.0)*(ngenes + 1 - k);
+		}
+		return DiscreteDistribution.of(counts);
 	}
 
 	@Test

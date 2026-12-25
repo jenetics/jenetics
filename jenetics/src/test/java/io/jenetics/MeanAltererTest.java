@@ -28,8 +28,7 @@ import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
 import io.jenetics.distassert.assertion.PearsonsChiSquared;
-import io.jenetics.distassert.distribution.EmpiricalDistribution;
-import io.jenetics.distassert.observation.Histogram;
+import io.jenetics.distassert.distribution.DiscreteDistribution;
 import io.jenetics.distassert.observation.Observer;
 import io.jenetics.distassert.observation.Sample;
 import io.jenetics.util.ISeq;
@@ -73,6 +72,9 @@ public class MeanAltererTest extends AltererTester {
 		final ISeq<Phenotype<DoubleGene, Double>> population =
 			newDoubleGenePopulation(ngenes, nchromosomes, npopulation);
 
+		// Every individual is altered with probability p.
+		final var distribution = DiscreteDistribution.binomial(npopulation, p);
+
 		final var observation = Observer
 			.using(new StableRandomExecutor(123456789))
 			.observe(
@@ -82,32 +84,13 @@ public class MeanAltererTest extends AltererTester {
 						.alterations();
 					samples.accept(alterations);
 				}),
-				// One bucket for every possible number of altered individuals.
-				Histogram.Partition.of(-0.5, npopulation + 0.5, npopulation + 1)
+				distribution.partition()
 			);
-
-		// Every individual is altered with probability p.
-		final var distribution = EmpiricalDistribution.of(
-			observation.histogram().partition(),
-			binomial(npopulation, p)
-		);
 
 		// The small p-value accounts for the number of tested parameters.
 		assertThat(observation)
 			.usingHypothesisTester(new PearsonsChiSquared(0.001))
 			.follows(distribution);
-	}
-
-	/**
-	 * Return the probabilities of the binomial distribution for 0 to n.
-	 */
-	private static double[] binomial(final int n, final double p) {
-		final var result = new double[n + 1];
-		result[0] = Math.pow(1 - p, n);
-		for (int k = 1; k <= n; ++k) {
-			result[k] = result[k - 1]*(n - k + 1)/k*p/(1 - p);
-		}
-		return result;
 	}
 
 	@DataProvider(name = "alterProbabilityParameters")

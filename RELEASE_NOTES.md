@@ -27,11 +27,12 @@ _Documentation_
 
 _Statistical tests (`io.jenetics.distassert`)_
 
+* Add `DiscreteDistribution`, for testing counts, with a factory method for the binomial distribution.
 * Observations with samples outside the histogram interval are now rejected. Use `ignoringResidual()` for disabling this check.
 * Merge histogram buckets with small expected counts in the chi-squared tests, and consider estimated parameters in the degrees of freedom.
 * Fix Yates's correction, which rejected valid observations with small expected counts.
 * Fix `LinearDistribution.cdf()`, `EmpiricalDistribution.pdf()`, the handling of positive infinity in histograms and distributions restricted to an infinite range.
-* Use statistically independent samples for the selector tests, and test the alteration count of the `MeanAlterer` against the binomial distribution.
+* Use statistically independent samples for the selector tests, and test the alteration counts of the mutators, `MeanAlterer`, `SinglePointCrossover` and `UniformOderBasedCrossover` against their exact distributions.
 
 _Build_
 

@@ -25,6 +25,7 @@ import org.testng.Assert;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
+import io.jenetics.distassert.distribution.DiscreteDistribution;
 import io.jenetics.util.ISeq;
 import io.jenetics.util.MSeq;
 
@@ -36,6 +37,13 @@ public class SwapMutatorTest extends MutatorTester {
 	@Override
 	public Alterer<DoubleGene, Double> newAlterer(double p) {
 		return new SwapMutator<>(p);
+	}
+
+	@Override
+	protected DiscreteDistribution
+	chromosomeAlterations(final int ngenes, final double p) {
+		// Chromosomes with one gene are not altered.
+		return DiscreteDistribution.binomial(ngenes > 1 ? ngenes : 0, p);
 	}
 
 	@Override

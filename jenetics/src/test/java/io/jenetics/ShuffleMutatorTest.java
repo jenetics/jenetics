@@ -28,6 +28,7 @@ import org.testng.Assert;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
+import io.jenetics.distassert.distribution.DiscreteDistribution;
 import io.jenetics.util.ISeq;
 import io.jenetics.util.MSeq;
 
@@ -39,6 +40,22 @@ public class ShuffleMutatorTest extends MutatorTester {
 	@Override
 	public Alterer<DoubleGene, Double> newAlterer(double p) {
 		return new ShuffleMutator<>(p);
+	}
+
+	@Override
+	protected DiscreteDistribution
+	chromosomeAlterations(final int ngenes, final double p) {
+		// Chromosomes with one gene are not altered.
+		if (ngenes == 1) {
+			return DiscreteDistribution.of(1);
+		}
+
+		// Number of ranges [a, b), 0 <= a < b <= ngenes, with length k.
+		final var counts = new double[ngenes + 1];
+		for (int k = 1; k <= ngenes; ++k) {
+			counts[k] = ngenes + 1 - k;
+		}
+		return DiscreteDistribution.of(counts);
 	}
 
 	@Test
