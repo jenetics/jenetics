@@ -142,7 +142,7 @@ public class SinglePointCrossoverTest extends AltererTester {
 		final var observation = Observer
 			.using(Statistics.executor(123456789))
 			.observe(
-				Sample.repeat(200, samples -> {
+				Sample.repeat(1_000, samples -> {
 					final int alterations = crossover
 						.alter(population, 1)
 						.alterations();

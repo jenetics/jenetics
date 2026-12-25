@@ -77,7 +77,7 @@ public class MeanAltererTest extends AltererTester {
 		final var observation = Observer
 			.using(Statistics.executor(123456789))
 			.observe(
-				Sample.repeat(100, samples -> {
+				Sample.repeat(1_000, samples -> {
 					final long alterations = new MeanAlterer<DoubleGene, Double>(p)
 						.alter(population, 1)
 						.alterations();
