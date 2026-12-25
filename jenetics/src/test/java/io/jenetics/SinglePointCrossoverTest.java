@@ -29,7 +29,6 @@ import org.testng.Assert;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
-import io.jenetics.distassert.assertion.PearsonsChiSquared;
 import io.jenetics.distassert.distribution.DiscreteDistribution;
 import io.jenetics.distassert.observation.Observer;
 import io.jenetics.distassert.observation.Sample;
@@ -37,7 +36,7 @@ import io.jenetics.util.CharSeq;
 import io.jenetics.util.ISeq;
 import io.jenetics.util.MSeq;
 import io.jenetics.util.RandomRegistry;
-import io.jenetics.util.StableRandomExecutor;
+import io.jenetics.util.Statistics;
 
 /**
  * @author <a href="mailto:franz.wilhelmstoetter@gmail.com">Franz Wilhelmstötter</a>
@@ -124,7 +123,7 @@ public class SinglePointCrossoverTest extends AltererTester {
 		});
 	}
 
-	@Test(dataProvider = "alterProbabilityParameters", groups = {"statistics"})
+	@Test(dataProvider = "alterProbabilityParameters", groups = Statistics.GROUP)
 	public void alterProbability(
 		final Integer ngenes,
 		final Integer nchromosomes,
@@ -141,7 +140,7 @@ public class SinglePointCrossoverTest extends AltererTester {
 		final var distribution = DiscreteDistribution.binomial(npopulation, p);
 
 		final var observation = Observer
-			.using(new StableRandomExecutor(123456789))
+			.using(Statistics.executor(123456789))
 			.observe(
 				Sample.repeat(200, samples -> {
 					final int alterations = crossover
@@ -157,7 +156,7 @@ public class SinglePointCrossoverTest extends AltererTester {
 
 		// The small p-value accounts for the number of tested parameters.
 		assertThat(observation)
-			.usingHypothesisTester(new PearsonsChiSquared(0.001))
+			.usingHypothesisTester(Statistics.tester(0.001))
 			.follows(distribution);
 	}
 

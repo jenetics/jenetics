@@ -30,13 +30,12 @@ import java.util.stream.IntStream;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
-import io.jenetics.distassert.assertion.PearsonsChiSquared;
 import io.jenetics.distassert.distribution.EmpiricalDistribution;
 import io.jenetics.distassert.observation.Observer;
 import io.jenetics.internal.util.Named;
 import io.jenetics.util.Factory;
 import io.jenetics.util.RandomRegistry;
-import io.jenetics.util.StableRandomExecutor;
+import io.jenetics.util.Statistics;
 import io.jenetics.util.TestData;
 
 /**
@@ -51,7 +50,7 @@ public class TournamentSelectorTest
 		return () -> new TournamentSelector<>(3);
 	}
 
-	@Test(dataProvider = "expectedDistribution")
+	@Test(dataProvider = "expectedDistribution", groups = Statistics.GROUP)
 	public void selectDistribution(
 		final Integer tournamentSize,
 		final Named<double[]> expected,
@@ -59,7 +58,7 @@ public class TournamentSelectorTest
 		//,long seed
 	) {
 		final var observation = Observer
-			.using(new StableRandomExecutor(5424))
+			.using(Statistics.executor(5424))
 			.observe(
 				SelectorTester.independentSampler(
 					new TournamentSelector<>(tournamentSize),
@@ -76,7 +75,7 @@ public class TournamentSelectorTest
 
 		// The small p-value accounts for the number of tested distributions.
 		assertThat(observation)
-			.usingHypothesisTester(new PearsonsChiSquared(0.001))
+			.usingHypothesisTester(Statistics.tester(0.001))
 			.follows(distribution);
 	}
 

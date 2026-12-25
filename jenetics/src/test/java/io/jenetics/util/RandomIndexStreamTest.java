@@ -30,7 +30,6 @@ import org.testng.Assert;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
-import io.jenetics.distassert.assertion.PearsonsChiSquared;
 import io.jenetics.distassert.distribution.DiscreteDistribution;
 import io.jenetics.distassert.observation.Observer;
 import io.jenetics.distassert.observation.Sample;
@@ -83,13 +82,13 @@ public class RandomIndexStreamTest {
 		}
 	}
 
-	@Test(dataProvider = "probabilities")
+	@Test(dataProvider = "probabilities", groups = Statistics.GROUP)
 	public void distribution(final Integer n, final Double p) {
 		// Every index is selected with probability p.
 		final var distribution = DiscreteDistribution.binomial(n, p);
 
 		final var observation = Observer
-			.using(new StableRandomExecutor(123456789))
+			.using(Statistics.executor(123456789))
 			.observe(
 				Sample.repeat(2500, samples ->
 					samples.accept(k(n, p, RandomRegistry.random()))
@@ -99,7 +98,7 @@ public class RandomIndexStreamTest {
 
 		// The small p-value accounts for the number of tested parameters.
 		assertThat(observation)
-			.usingHypothesisTester(new PearsonsChiSquared(0.001))
+			.usingHypothesisTester(Statistics.tester(0.001))
 			.follows(distribution);
 	}
 

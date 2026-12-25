@@ -27,12 +27,11 @@ import org.testng.Assert;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
-import io.jenetics.distassert.assertion.PearsonsChiSquared;
 import io.jenetics.distassert.distribution.DiscreteDistribution;
 import io.jenetics.distassert.observation.Observer;
 import io.jenetics.distassert.observation.Sample;
 import io.jenetics.util.ISeq;
-import io.jenetics.util.StableRandomExecutor;
+import io.jenetics.util.Statistics;
 
 /**
  * @author <a href="mailto:franz.wilhelmstoetter@gmail.com">Franz Wilhelmstötter</a>
@@ -60,7 +59,7 @@ public abstract class MutatorTester extends AltererTester {
 		);
 	}
 
-	@Test(dataProvider = "alterProbabilityParameters", groups = {"statistics"})
+	@Test(dataProvider = "alterProbabilityParameters", groups = Statistics.GROUP)
 	public void alterProbability(
 		final Integer ngenes,
 		final Integer nchromosomes,
@@ -78,7 +77,7 @@ public abstract class MutatorTester extends AltererTester {
 		// The individuals are altered independently of each other. Altering them
 		// one by one gives the alteration count of every single individual.
 		final var observation = Observer
-			.using(new StableRandomExecutor(123456789))
+			.using(Statistics.executor(123456789))
 			.observe(
 				Sample.repeat(100, samples -> {
 					for (var individual : population) {
@@ -98,7 +97,7 @@ public abstract class MutatorTester extends AltererTester {
 
 		// The small p-value accounts for the number of tested parameters.
 		assertThat(observation)
-			.usingHypothesisTester(new PearsonsChiSquared(0.001))
+			.usingHypothesisTester(Statistics.tester(0.001))
 			.follows(distribution);
 	}
 

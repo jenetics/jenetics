@@ -32,10 +32,11 @@ _Statistical tests (`io.jenetics.distassert`)_
 * Merge histogram buckets with small expected counts in the chi-squared tests, and consider estimated parameters in the degrees of freedom.
 * Fix Yates's correction, which rejected valid observations with small expected counts.
 * Fix `LinearDistribution.cdf()`, `EmpiricalDistribution.pdf()`, the handling of positive infinity in histograms and distributions restricted to an infinite range.
-* Use statistically independent samples for the selector tests, and test the alteration counts of the mutators, `MeanAlterer`, `SinglePointCrossover` and `UniformOderBasedCrossover` against their exact distributions.
+* Use statistically independent samples for the selector tests, and test the alteration counts of the mutators, `MeanAlterer`, `SinglePointCrossover`, `PartiallyMatchedCrossover` and `UniformOderBasedCrossover` against their exact distributions.
 
 _Build_
 
+* Run the expensive statistical tests in a separate `statisticalTest` task, which is not part of the normal build.
 * Compile the Javadoc snippets in a separate `compileSnippets` task, which is part of the `check` task.
 * Fix the `alljavadoc` task for parallel builds and the `javadoc` task of the incubator module.
 * Fix missing `Automatic-Module-Name` manifest entry for projects without module descriptor.

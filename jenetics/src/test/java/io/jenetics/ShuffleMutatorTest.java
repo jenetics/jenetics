@@ -31,6 +31,7 @@ import org.testng.annotations.Test;
 import io.jenetics.distassert.distribution.DiscreteDistribution;
 import io.jenetics.util.ISeq;
 import io.jenetics.util.MSeq;
+import io.jenetics.util.Statistics;
 
 /**
  * @author <a href="mailto:feichtenschlager10@gmail.com">Paul Feichtenschlager</a>
@@ -92,7 +93,7 @@ public class ShuffleMutatorTest extends MutatorTester {
 	}
 
 	@Override
-	@Test(dataProvider = "alterProbabilityParameters", groups = {"statistics"})
+	@Test(dataProvider = "alterProbabilityParameters", groups = Statistics.GROUP)
 	public void alterProbability(
 		final Integer ngenes,
 		final Integer nchromosomes,

@@ -30,6 +30,7 @@ import io.jenetics.distassert.distribution.DiscreteDistribution;
 import io.jenetics.util.ISeq;
 import io.jenetics.util.IntRange;
 import io.jenetics.util.MSeq;
+import io.jenetics.util.Statistics;
 
 /**
  * @author <a href="mailto:feichtenschlager10@gmail.com">Paul Feichtenschlager</a>
@@ -121,7 +122,7 @@ public class ShiftMutatorTest extends MutatorTester {
 	}
 
 	@Override
-	@Test(dataProvider = "alterProbabilityParameters")
+	@Test(dataProvider = "alterProbabilityParameters", groups = Statistics.GROUP)
 	public void alterProbability(
 		final Integer ngenes,
 		final Integer nchromosomes,

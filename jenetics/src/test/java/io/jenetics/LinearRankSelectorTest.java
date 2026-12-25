@@ -30,13 +30,12 @@ import java.util.stream.IntStream;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
-import io.jenetics.distassert.assertion.PearsonsChiSquared;
 import io.jenetics.distassert.distribution.EmpiricalDistribution;
 import io.jenetics.distassert.observation.Observer;
 import io.jenetics.internal.util.Named;
 import io.jenetics.util.Factory;
 import io.jenetics.util.RandomRegistry;
-import io.jenetics.util.StableRandomExecutor;
+import io.jenetics.util.Statistics;
 import io.jenetics.util.TestData;
 
 /**
@@ -61,7 +60,7 @@ public class LinearRankSelectorTest
 		return new LinearRankSelector<>(0.0);
 	}
 
-	@Test(dataProvider = "expectedDistribution")
+	@Test(dataProvider = "expectedDistribution", groups = Statistics.GROUP)
 	public void selectDistribution(
 		final Double nminus,
 		final Named<double[]> expected,
@@ -69,7 +68,7 @@ public class LinearRankSelectorTest
 	) {
 		final var seed = 14;
 		final var observation = Observer
-			.using(new StableRandomExecutor(seed))
+			.using(Statistics.executor(seed))
 			.observe(
 				SelectorTester.independentSampler(
 					new LinearRankSelector<>(nminus),
@@ -86,7 +85,7 @@ public class LinearRankSelectorTest
 
 		// The small p-value accounts for the number of tested distributions.
 		assertThat(observation)
-			.usingHypothesisTester(new PearsonsChiSquared(0.001))
+			.usingHypothesisTester(Statistics.tester(0.001))
 			.follows(distribution);
 	}
 
