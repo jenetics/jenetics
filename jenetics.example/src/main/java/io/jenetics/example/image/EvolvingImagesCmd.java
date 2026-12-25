@@ -233,7 +233,7 @@ final class EvolvingImagesCmd {
 
 		try {
 			worker.join();
-		} catch (InterruptedException e) {
+		} catch (InterruptedException _) {
 			Thread.currentThread().interrupt();
 		}
 	}

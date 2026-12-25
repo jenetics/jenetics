@@ -105,8 +105,7 @@ public sealed interface Response<T> {
 		@Override
 		public int status() {
 			return switch (error) {
-				case IOException e -> 503;
-				case UncheckedIOException e -> 503;
+				case IOException _, UncheckedIOException _ -> 503;
 				default -> 500;
 			};
 		}

@@ -102,7 +102,7 @@ sealed abstract class PropertyDelegates
 			}
 		} catch (VirtualMachineError | LinkageError e) {
 			throw e;
-		} catch (Throwable e) {
+		} catch (Throwable _) {
 			return false;
 		}
 	}

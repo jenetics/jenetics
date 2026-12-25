@@ -62,7 +62,7 @@ public class KnapsackFitnessConvergence {
 		final ISeq<Integer> sizes = arguments.intArgs("params");
 
 		final Runner<Double, BitGene, Double> runner = Runner.of(
-			fitness -> KNAPSACK,
+			_ -> KNAPSACK,
 			epsilon -> Limits.byFitnessConvergence(sizes.get(0), sizes.get(1), epsilon),
 			TRIAL_METER,
 			Writer.text().map(Object::toString),

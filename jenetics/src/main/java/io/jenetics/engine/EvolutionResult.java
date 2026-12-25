@@ -682,7 +682,7 @@ public final class EvolutionResult<
 	 *     .build();
 	 * final Genotype<DoubleGene> best = engine.stream()
 	 *     .limit(100)
-	 *     .collect(EvolutionResult.toBestGenotype(5));
+	 *     .collect(EvolutionResult.toBestGenotype());
 	 * }
 	 *
 	 * @since 6.0

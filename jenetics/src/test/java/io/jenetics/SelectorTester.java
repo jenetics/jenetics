@@ -31,6 +31,7 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.DoubleStream;
 import java.util.stream.IntStream;
 
 import org.testng.Assert;
@@ -323,6 +324,39 @@ public abstract class SelectorTester<S extends Selector<DoubleGene, Double>>
 					.forEach(samples::accept);
 			}),
 			Histogram.Partition.of(new Interval(MIN, MAX), CLASS_COUNT)
+		);
+	}
+
+	/**
+	 * Create a sampler which takes only one, randomly chosen, individual from
+	 * every selected population. The individuals selected from the same
+	 * population are correlated, but the 𝜒<sup>2</sup> test requires
+	 * independent samples.
+	 *
+	 * @param selector the selector for which to determine the distribution
+	 * @param opt the selector optimization strategy
+	 * @param populationCount the population size
+	 * @param samples the number of samples (and populations) to create
+	 * @return the selector sampler
+	 */
+	public static Sampler independentSampler(
+		final Selector<DoubleGene, Double> selector,
+		final Optimize opt,
+		final int populationCount,
+		final int samples
+	) {
+		final var selection = sampler(selector, opt, populationCount, 1);
+
+		return new Sampler(
+			Sample.repeat(samples, consumer -> {
+				final var values = DoubleStream.builder();
+				selection.sample().writeTo(Sample.Consumer.of(values));
+
+				final var selected = values.build().toArray();
+				final var index = RandomRegistry.random().nextInt(selected.length);
+				consumer.accept(selected[index]);
+			}),
+			selection.partition()
 		);
 	}
 

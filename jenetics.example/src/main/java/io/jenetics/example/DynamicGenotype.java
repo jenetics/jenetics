@@ -53,7 +53,7 @@ public class DynamicGenotype {
 			// Vary the chromosome count between 10 and 20.
 			IntStream.range(0, random.nextInt(10) + 10)
 				// Vary the chromosome length between 10 and 20.
-				.mapToObj(i -> DoubleChromosome.of(0, 10, random.nextInt(10) + 10))
+				.mapToObj(_ -> DoubleChromosome.of(0, 10, random.nextInt(10) + 10))
 				.collect(ISeq.toISeq())
 		);
 	};

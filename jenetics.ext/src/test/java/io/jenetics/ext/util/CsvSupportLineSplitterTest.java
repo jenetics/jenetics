@@ -256,4 +256,11 @@ public class CsvSupportLineSplitterTest {
 			.withMessageContaining("allowed after quote");
 	}
 
+	@Test
+	public void splitEmptyAndMissingColumns() {
+		final var splitter = new LineSplitter(new ColumnIndexes(0, 1, 5));
+
+		assertThat(splitter.split("a,,c")).containsExactly("a", "", null);
+	}
+
 }

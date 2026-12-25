@@ -20,17 +20,19 @@
 package io.jenetics;
 
 import static io.jenetics.TestUtils.newPermutationDoubleGenePopulation;
+import static io.jenetics.distassert.assertion.Assertions.assertThat;
 import static io.jenetics.util.factories.Int;
 
 import org.testng.Assert;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
-import io.jenetics.distassert.observation.Histogram;
-import io.jenetics.distassert.observation.Interval;
-import io.jenetics.stat.LongMomentStatistics;
+import io.jenetics.distassert.distribution.DiscreteDistribution;
+import io.jenetics.distassert.observation.Observer;
+import io.jenetics.distassert.observation.Sample;
 import io.jenetics.util.ISeq;
 import io.jenetics.util.MSeq;
+import io.jenetics.util.Statistics;
 
 /**
  * @author <a href="mailto:feichtenschlager10@gmail.com">Paul Feichtenschlager</a>
@@ -85,7 +87,7 @@ public class UniformOrderBasedCrossoverTest {
 
 	}
 
-	@Test(dataProvider = "alterProbabilityParameters", groups = {"statistics"})
+	@Test(dataProvider = "alterProbabilityParameters", groups = Statistics.GROUP)
 	public void alterProbability(
 		final Integer ngenes,
 		final Integer nchromosomes,
@@ -95,29 +97,31 @@ public class UniformOrderBasedCrossoverTest {
 		final ISeq<Phenotype<EnumGene<Double>, Double>> population =
 			newPermutationDoubleGenePopulation(ngenes, nchromosomes, npopulation);
 
-		// The mutator to test.
-		final UniformOderBasedCrossover<Double, Double> crossover = new UniformOderBasedCrossover<>(p);
+		// The alterer to test.
+		final var crossover = new UniformOderBasedCrossover<Double, Double>(p);
 
-		final long nallgenes = ngenes*nchromosomes*npopulation;
-		final long N = 100;
-		final double mean = crossover.order()*npopulation*p;
+		// Every individual is selected for recombination with probability p.
+		final var distribution = DiscreteDistribution.binomial(npopulation, p);
 
-		final long min = 0;
-		final long max = nallgenes;
-		final var histogram = Histogram.Builder.of(new Interval(min, max), 10);
-		final var variance = new LongMomentStatistics();
+		final var observation = Observer
+			.using(Statistics.executor(123456789))
+			.observe(
+				Sample.repeat(1_000, samples -> {
+					final int alterations = crossover
+						.alter(population, 1)
+						.alterations();
 
-		for (int i = 0; i < N; ++i) {
-			final long alterations = crossover
-				.alter(population, 1)
-				.alterations();
-			histogram.accept(alterations);
-			variance.accept(alterations);
-		}
+					// Every recombination alters 'order' individuals.
+					Assert.assertEquals(alterations%crossover.order(), 0);
+					samples.accept(alterations/crossover.order());
+				}),
+				distribution.partition()
+			);
 
-		// Normal distribution as approximation for binomial distribution.
-		// TODO: Implement test
-		//assertDistribution(histogram, new NormalDistribution<>(domain, mean, variance.getVariance()));
+		// The small p-value accounts for the number of tested parameters.
+		assertThat(observation)
+			.usingHypothesisTester(Statistics.tester(0.001))
+			.follows(distribution);
 	}
 
 	@DataProvider(name = "alterProbabilityParameters")

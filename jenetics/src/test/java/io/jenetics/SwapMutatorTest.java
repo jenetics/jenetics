@@ -25,8 +25,10 @@ import org.testng.Assert;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
+import io.jenetics.distassert.distribution.DiscreteDistribution;
 import io.jenetics.util.ISeq;
 import io.jenetics.util.MSeq;
+import io.jenetics.util.Statistics;
 
 /**
  * @author <a href="mailto:franz.wilhelmstoetter@gmail.com">Franz Wilhelmstötter</a>
@@ -36,6 +38,13 @@ public class SwapMutatorTest extends MutatorTester {
 	@Override
 	public Alterer<DoubleGene, Double> newAlterer(double p) {
 		return new SwapMutator<>(p);
+	}
+
+	@Override
+	protected DiscreteDistribution
+	chromosomeAlterations(final int ngenes, final double p) {
+		// Chromosomes with one gene are not altered.
+		return DiscreteDistribution.binomial(ngenes > 1 ? ngenes : 0, p);
 	}
 
 	@Override
@@ -66,7 +75,7 @@ public class SwapMutatorTest extends MutatorTester {
 	}
 
 	@Override
-	@Test(dataProvider = "alterProbabilityParameters", groups = {"statistics"})
+	@Test(dataProvider = "alterProbabilityParameters", groups = Statistics.GROUP)
 	public void alterProbability(
 		final Integer ngenes,
 		final Integer nchromosomes,

@@ -101,7 +101,8 @@ public final class EmpiricalDistribution implements Distribution {
 				return 0;
 			}
 
-			return ((double)observation.buckets().get(index).count())/samples;
+			final var bucket = observation.buckets().get(index);
+			return bucket.count()/(samples*bucket.interval().size());
 		};
 	}
 

@@ -54,7 +54,7 @@ import io.jenetics.prog.op.Program;
  * final ProgramChromosome<Double> ch = ProgramChromosome.of(
  *     depth,
  *     // If the program has more than 200 nodes, it is marked as "invalid".
- *     ch -> ch.length() <= 200,
+ *     pc -> pc.length() <= 200,
  *     operations,
  *     terminals
  * );
@@ -359,7 +359,7 @@ public class ProgramChromosome<A>
 	 * final ProgramChromosome<Double> ch = ProgramChromosome.of(
 	 *     genes,
 	 *     // If the program has more that 200 nodes, it is marked as "invalid".
-	 *     ch -> ch.length() <= 200,
+	 *     pc -> pc.length() <= 200,
 	 *     operations,
 	 *     terminals
 	 * );

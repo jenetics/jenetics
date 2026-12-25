@@ -35,7 +35,7 @@ import io.jenetics.distassert.observation.Observer;
 import io.jenetics.internal.util.Named;
 import io.jenetics.util.Factory;
 import io.jenetics.util.RandomRegistry;
-import io.jenetics.util.StableRandomExecutor;
+import io.jenetics.util.Statistics;
 import io.jenetics.util.TestData;
 
 /**
@@ -50,7 +50,7 @@ public class TournamentSelectorTest
 		return () -> new TournamentSelector<>(3);
 	}
 
-	@Test(dataProvider = "expectedDistribution")
+	@Test(dataProvider = "expectedDistribution", groups = Statistics.GROUP)
 	public void selectDistribution(
 		final Integer tournamentSize,
 		final Named<double[]> expected,
@@ -58,13 +58,13 @@ public class TournamentSelectorTest
 		//,long seed
 	) {
 		final var observation = Observer
-			.using(new StableRandomExecutor(5424))
+			.using(Statistics.executor(5424))
 			.observe(
-				SelectorTester.sampler(
+				SelectorTester.independentSampler(
 					new TournamentSelector<>(tournamentSize),
 					opt,
 					POPULATION_COUNT,
-					50
+					2_000
 				)
 			);
 
@@ -73,7 +73,10 @@ public class TournamentSelectorTest
 			expected.value
 		);
 
-		assertThat(observation).follows(distribution);
+		// The small p-value accounts for the number of tested distributions.
+		assertThat(observation)
+			.usingHypothesisTester(Statistics.tester(0.001))
+			.follows(distribution);
 	}
 
 //	@Test

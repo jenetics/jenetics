@@ -9,7 +9,7 @@ public interface Ctor<T> {
 
 
 	default Function<String[], T> map(StringFormat format) {
-		return components -> null;
+		return _ -> null;
 	}
 
 }

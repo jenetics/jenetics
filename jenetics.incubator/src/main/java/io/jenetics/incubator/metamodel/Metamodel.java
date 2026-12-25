@@ -77,7 +77,7 @@ public final class Metamodel implements Iterable<Property> {
 				.collect(Collectors.toMap(
 					Property::path,
 					Function.identity(),
-					(a, b) -> a,
+					(a, _) -> a,
 					TreeMap::new
 				));
 
@@ -85,7 +85,7 @@ public final class Metamodel implements Iterable<Property> {
 				.collect(Collectors.toMap(
 					p -> unwrap(p.value()),
 					Property::path,
-					(p1, p2) -> p1,
+					(p1, _) -> p1,
 					IdentityHashMap::new
 				));
 		}

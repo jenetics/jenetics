@@ -63,7 +63,7 @@ public class KnapsackFixedGeneration {
 
 	void main(final String[] args) throws InterruptedException {
 		final Runner<Long, BitGene, Double> runner = Runner.of(
-			generation -> KNAPSACK,
+			_ -> KNAPSACK,
 			Limits::byFixedGeneration,
 			TRIAL_METER,
 			Writer.text().map(Object::toString),

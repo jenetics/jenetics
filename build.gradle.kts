@@ -18,6 +18,8 @@
  *    Franz Wilhelmstötter (franz.wilhelmstoetter@gmail.com)
  */
 
+import io.jenetics.gradle.dsl.isModule
+import io.jenetics.gradle.dsl.moduleName
 import org.apache.tools.ant.filters.ReplaceTokens
 
 /**
@@ -72,7 +74,7 @@ alljavadoc {
 
 
 tasks.named<Wrapper>("wrapper") {
-	gradleVersion = "9.7.1"
+	gradleVersion = "9.9.4"
 	distributionType = Wrapper.DistributionType.ALL
 }
 
@@ -156,6 +158,17 @@ gradle.projectsEvaluated {
 			setupPublishing(project)
 		}
 
+		// The module name is set in the build file of the project and is only
+		// available after its evaluation. It is not needed for projects with a
+		// module descriptor.
+		if (extra.has("moduleName") && !isModule) {
+			tasks.named<Jar>("jar") {
+				manifest {
+					attributes("Automatic-Module-Name" to moduleName)
+				}
+			}
+		}
+
 //		// Enforcing the library version defined in the version catalogs.
 //		val catalogs = extensions.getByType<VersionCatalogsExtension>()
 //		val libraries = catalogs.catalogNames
@@ -196,9 +209,6 @@ fun setupJava(project: Project) {
 		"Build-OS-Arch" to Env.BUILD_OS_ARCH,
 		"Build-OS-Version" to Env.BUILD_OS_VERSION
 	)
-	if (project.extra.has("moduleName")) {
-		attr["Automatic-Module-Name"] = project.extra["moduleName"].toString()
-	}
 
 	project.tasks.withType<Jar> {
 		manifest {

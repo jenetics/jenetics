@@ -57,7 +57,7 @@ public class ReactiveEvolution implements AutoCloseable {
 		}
 
 		final var stream = _engine.stream()
-			.limit(r -> !Thread.currentThread().isInterrupted())
+			.limit(_ -> !Thread.currentThread().isInterrupted())
 			// Only emit results which are better then the previous one.
 			.gather(MinMax.strictlyIncreasing());
 

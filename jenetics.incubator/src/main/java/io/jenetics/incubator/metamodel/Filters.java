@@ -36,7 +36,9 @@ import io.jenetics.incubator.metamodel.property.Property;
  *             Path::toString,
  *             Filters.ofGlob(include)
  *         )
- *     );
+ *     )
+ *     .reduce((a, b) -> path -> a.test(path) || b.test(path))
+ *     .orElse(_ -> true);
  * }
  *
  * @author <a href="mailto:franz.wilhelmstoetter@gmail.com">Franz Wilhelmstötter</a>

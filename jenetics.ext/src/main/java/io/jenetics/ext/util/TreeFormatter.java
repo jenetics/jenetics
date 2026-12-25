@@ -160,7 +160,7 @@ public abstract class TreeFormatter {
 	 *     mul(div(cos(1.0),cos(π)),sin(mul(1.0,z)))
 	 * </pre>
 	 * is rendered into this dot string
-	 * <pre>
+	 * {@snippet lang="dot":
 	 * digraph Tree {
 	 *     node_001 [label="div"];
 	 *     node_002 [label="cos"];
@@ -172,17 +172,17 @@ public abstract class TreeFormatter {
 	 *     node_006 [label="sin"];
 	 *     node_007 [label="mul"];
 	 *     node_008 [label="1.0"];
-	 *     node_000 -&gt; node_001;
-	 *     node_001 -&gt; node_002;
-	 *     node_002 -&gt; node_003;
-	 *     node_001 -&gt; node_004;
-	 *     node_004 -&gt; node_005;
-	 *     node_000 -&gt; node_006;
-	 *     node_006 -&gt; node_007;
-	 *     node_007 -&gt; node_008;
-	 *     node_007 -&gt; node_009;
+	 *     node_000 -> node_001;
+	 *     node_001 -> node_002;
+	 *     node_002 -> node_003;
+	 *     node_001 -> node_004;
+	 *     node_004 -> node_005;
+	 *     node_000 -> node_006;
+	 *     node_006 -> node_007;
+	 *     node_007 -> node_008;
+	 *     node_007 -> node_009;
 	 * }
-	 * </pre>
+	 * }
 	 * This dot string can be rendered into the following graph:
 	 * <p>
 	 * <img alt="Dot-tree" src="doc-files/dot-tree.svg" width="400" height="252" >
@@ -227,7 +227,7 @@ public abstract class TreeFormatter {
 	 *     mul(div(cos(1.0),cos(π)),sin(mul(1.0,z)))
 	 * </pre>
 	 * is rendered into this dot string
-	 * <pre>
+	 * {@snippet lang="dot":
 	 * digraph Tree {
 	 *     node_001 [label="div"];
 	 *     node_002 [label="cos"];
@@ -239,17 +239,17 @@ public abstract class TreeFormatter {
 	 *     node_006 [label="sin"];
 	 *     node_007 [label="mul"];
 	 *     node_008 [label="1.0"];
-	 *     node_000 -&gt; node_001;
-	 *     node_001 -&gt; node_002;
-	 *     node_002 -&gt; node_003;
-	 *     node_001 -&gt; node_004;
-	 *     node_004 -&gt; node_005;
-	 *     node_000 -&gt; node_006;
-	 *     node_006 -&gt; node_007;
-	 *     node_007 -&gt; node_008;
-	 *     node_007 -&gt; node_009;
+	 *     node_000 -> node_001;
+	 *     node_001 -> node_002;
+	 *     node_002 -> node_003;
+	 *     node_001 -> node_004;
+	 *     node_004 -> node_005;
+	 *     node_000 -> node_006;
+	 *     node_006 -> node_007;
+	 *     node_007 -> node_008;
+	 *     node_007 -> node_009;
 	 * }
-	 * </pre>
+	 * }
 	 * This dot string can be rendered into the following graph:
 	 * <p>
 	 * <img alt="Dot-tree" src="doc-files/dot-tree.svg" width="400" height="252" >

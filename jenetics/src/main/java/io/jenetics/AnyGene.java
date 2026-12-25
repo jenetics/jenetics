@@ -42,7 +42,7 @@ import io.jenetics.util.MSeq;
  *     // for guaranteeing the desired allele restriction. In this case, we will
  *     // generate only mondays.
  *     static LocalDate nextRandomMonday() {
- *         return MIN_MONDAY.plusWeeks(RandomRegistry.getRandom().nextInt(1000));
+ *         return MIN_MONDAY.plusWeeks(RandomRegistry.random().nextInt(1000));
  *     }
  *
  *     // Create a new 'LocalDate' gene. All other genes, created with

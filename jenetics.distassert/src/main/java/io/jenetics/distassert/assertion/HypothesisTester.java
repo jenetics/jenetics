@@ -105,4 +105,26 @@ public interface HypothesisTester {
 	 */
 	Result test(final Histogram observation, final Distribution hypothesis);
 
+	/**
+	 * Testing an <em>observation</em> against a given zero-<em>hypothesis</em>,
+	 * where some parameters of the hypothesis have been estimated from the
+	 * observed samples. The default implementation ignores the number of
+	 * estimated parameters.
+	 *
+	 * @since 9.2
+	 *
+	 * @param observation the observation to be tested
+	 * @param hypothesis the zero-hypothesis
+	 * @param estimatedParameters the number of distribution parameters which
+	 *        have been estimated from the observed samples
+	 * @return the hypothesis test result
+	 */
+	default Result test(
+		final Histogram observation,
+		final Distribution hypothesis,
+		final int estimatedParameters
+	) {
+		return test(observation, hypothesis);
+	}
+
 }

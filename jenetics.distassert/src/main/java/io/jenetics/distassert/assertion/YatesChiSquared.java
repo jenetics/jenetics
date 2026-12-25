@@ -20,7 +20,6 @@
 package io.jenetics.distassert.assertion;
 
 import static java.lang.String.format;
-import static java.util.Objects.requireNonNull;
 import static io.jenetics.distassert.assertion.PearsonsChiSquared.sqr;
 
 import io.jenetics.distassert.distribution.Distribution;
@@ -82,25 +81,13 @@ public record YatesChiSquared(double pValue) implements ChiSquared {
 		final Histogram observation,
 		final Distribution hypothesis
 	) {
-		requireNonNull(observation);
-		requireNonNull(hypothesis);
-
-		final var samples = observation.samples();
-		if (samples == 0) {
-			return Double.POSITIVE_INFINITY;
-		}
-
-		final double epsilon = 1.0/samples;
-		final var cdf = hypothesis.cdf();
-
-		final var result = observation.buckets().stream()
-			.mapToDouble(bucket -> {
-				final var e = cdf.probability(bucket.interval())*samples;
-				final var o = bucket.count();
-				return e > epsilon || o > 1 ? sqr(Math.abs(o - e) - 0.5)/e : 0;
-			})
-			.sum();
-
-		return Double.isFinite(result) ? result : Double.POSITIVE_INFINITY;
+		return PooledCells.of(observation, hypothesis).sum(cell -> {
+			// The correction must not exceed the actual difference.
+			final var diff = Math.max(
+				Math.abs(cell.observed() - cell.expected()) - 0.5,
+				0.0
+			);
+			return sqr(diff)/cell.expected();
+		});
 	}
 }

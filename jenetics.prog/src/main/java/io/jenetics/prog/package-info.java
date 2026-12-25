@@ -62,7 +62,7 @@
  *
  * static final ISeq<Op<Double>> TERMINALS = ISeq.of(
  *     Var.of("x", 0),
- *     EphemeralConst.of(() -> (double)RandomRegistry.getRandom().nextInt(10))
+ *     EphemeralConst.of(() -> (double)RandomRegistry.random().nextInt(10))
  * );
  * }
  *

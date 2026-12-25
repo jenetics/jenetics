@@ -631,7 +631,7 @@ public interface Seq<T> extends BaseSeq<T>, IntFunction<T> {
 	 * @return a {@code MSeq} with this values
 	 */
 	default MSeq<T> asMSeq() {
-		return this instanceof MSeq ? (MSeq<T>)this : MSeq.of(this);
+		return this instanceof MSeq<T> seq ? seq : MSeq.of(this);
 	}
 
 	/**
@@ -643,7 +643,7 @@ public interface Seq<T> extends BaseSeq<T>, IntFunction<T> {
 	 * @return a {@code ISeq} with this values
 	 */
 	default ISeq<T> asISeq() {
-		return this instanceof ISeq ? (ISeq<T>)this : ISeq.of(this);
+		return this instanceof ISeq<T> seq ? seq : ISeq.of(this);
 	}
 
 	/**

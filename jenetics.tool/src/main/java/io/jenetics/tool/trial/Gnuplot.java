@@ -110,7 +110,7 @@ public class Gnuplot {
 			System.out.println(IO.toText(process.getErrorStream()));
 			try {
 				process.waitFor();
-			} catch (InterruptedException e) {
+			} catch (InterruptedException _) {
 				Thread.currentThread().interrupt();
 			}
 		} finally {

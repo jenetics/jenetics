@@ -115,11 +115,11 @@ public interface EvolutionStream<
 	 *     // Create a new evolution start object.
 	 *     private static EvolutionStart<DoubleGene, Double>
 	 *     start(final int populationSize, final long generation) {
-	 *         final Population<DoubleGene, Double> population =
+	 *         final ISeq<Phenotype<DoubleGene, Double>> population =
 	 *             Genotype.of(DoubleChromosome.of(0, 1)).instances()
-	 *                 .map(gt -> Phenotype.of(gt, generation, SpecialEngine::fitness))
+	 *                 .map(gt -> Phenotype.of(gt, generation, fitness(gt)))
 	 *                 .limit(populationSize)
-	 *                 .collect(Population.toPopulation());
+	 *                 .collect(ISeq.toISeq());
 	 *
 	 *         return EvolutionStart.of(population, generation);
 	 *     }
@@ -209,7 +209,7 @@ public interface EvolutionStream<
 	 *
 	 * private static double var(final EvolutionStart<DoubleGene, Double> result) {
 	 *     return result != null
-	 *         ? result.getPopulation().stream()
+	 *         ? result.population().stream()
 	 *             .map(Phenotype::fitness)
 	 *             .collect(DoubleMoments.toDoubleMoments())
 	 *             .variance()

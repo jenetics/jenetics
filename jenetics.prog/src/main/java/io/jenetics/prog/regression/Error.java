@@ -78,7 +78,7 @@ public interface Error<T> {
 	 */
 	static <T> Error<T> of(final LossFunction<T> loss) {
 		requireNonNull(loss);
-		return (p, c, e) -> loss.apply(c, e);
+		return (_, c, e) -> loss.apply(c, e);
 	}
 
 	/**

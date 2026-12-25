@@ -46,14 +46,14 @@ import io.jenetics.xml.stream.XML;
  * This class contains static fields and methods for creating chromosome- and
  * genotype writers for different gene types.
  * {@snippet lang="java":
- * final Writer<Genotype<BitGene> bgw =
- *     Writers.Genotype.writer(Writers.BitChromosome.writer()));
+ * final Writer<Genotype<BitGene>> bgw =
+ *     Writers.Genotype.writer(Writers.BitChromosome.writer());
  *
  * final Writer<Genotype<IntegerGene>> igw =
- *     Writers.Genotype.writer(Writers.IntegerChromosome.writer()));
+ *     Writers.Genotype.writer(Writers.IntegerChromosome.writer());
  *
  * final Writer<Genotype<DoubleGene>> dgw =
- *     Writers.Genotype.writer(Writers.DoubleChromosome.writer()));
+ *     Writers.Genotype.writer(Writers.DoubleChromosome.writer());
  * }
  *
  * This class also contains some helper methods, which makes it easier to write
@@ -80,14 +80,14 @@ public final class Writers {
 	 * {@snippet lang="java":
 	 * final BitChromosome value = BitChromosome.of(20, 0.5);
 	 * try (AutoCloseableXMLStreamWriter xml = XML.writer(System.out, "    ")) {
-	 *     Writers.BitChromosome.writer().write(value, xml);
+	 *     Writers.BitChromosome.writer().write(xml, value);
 	 * }
 	 * }
 	 *
 	 * <b>XML output</b>
-	 * <pre> {@code
+	 * {@snippet lang="xml":
 	 * <bit-chromosome length="20" ones-probability="0.5">11100011101011001010</bit-chromosome>
-	 * } </pre>
+	 * }
 	 *
 	 * @author <a href="mailto:franz.wilhelmstoetter@gmail.com">Franz Wilhelmstötter</a>
 	 * @version 3.9
@@ -149,17 +149,17 @@ public final class Writers {
 	 * {@snippet lang="java":
 	 * final CharacterChromosome value = CharacterChromosome.of("ASDF", CharSeq.of("A-Z"));
 	 * try (AutoCloseableXMLStreamWriter xml = XML.writer(System.out, "    ")) {
-	 *     Writers.CharacterChromosome.writer().write(value, xml);
+	 *     Writers.CharacterChromosome.writer().write(xml, value);
 	 * }
 	 * }
 	 *
 	 * <b>XML output</b>
-	 * <pre> {@code
+	 * {@snippet lang="xml":
 	 * <character-chromosome length="4">
-	 *     <valid-alleles>ABCDEFGHIJKLMNOPQRSTUVWXYZ<valid-alleles>
+	 *     <valid-alleles>ABCDEFGHIJKLMNOPQRSTUVWXYZ</valid-alleles>
 	 *     <alleles>ASDF</alleles>
 	 * </character-chromosome>
-	 * } </pre>
+	 * }
 	 */
 	public static final class CharacterChromosome {
 		private CharacterChromosome() {}
@@ -240,7 +240,7 @@ public final class Writers {
 	 *
 	 * <p>
 	 * <b>XML template</b>
-	 * <pre> {@code
+	 * {@snippet lang="xml":
 	 * <root-name length="3">
 	 *     <min>aaa</min>
 	 *     <max>zzz</max>
@@ -250,7 +250,7 @@ public final class Writers {
 	 *         <allele>ggg</allele>
 	 *     </alleles>
 	 * </root-name>
-	 * } </pre>
+	 * }
 	 */
 	public static final class BoundedChromosome {
 		private BoundedChromosome() {}
@@ -305,12 +305,12 @@ public final class Writers {
 	 * final IntegerChromosome value = IntegerChromosome
 	 *     .of(Integer.MIN_VALUE, Integer.MAX_VALUE, 3);
 	 * try (AutoCloseableXMLStreamWriter xml = XML.writer(System.out, "    ")) {
-	 *     Writers.IntegerChromosome.writer().write(value, xml);
+	 *     Writers.IntegerChromosome.writer().write(xml, value);
 	 * }
 	 * }
 	 *
 	 * <b>XML output</b>
-	 * <pre> {@code
+	 * {@snippet lang="xml":
 	 * <int-chromosome length="3">
 	 *     <min>-2147483648</min>
 	 *     <max>2147483647</max>
@@ -320,7 +320,7 @@ public final class Writers {
 	 *         <allele>-88668137</allele>
 	 *     </alleles>
 	 * </int-chromosome>
-	 * } </pre>
+	 * }
 	 */
 	public static final class IntegerChromosome {
 		private IntegerChromosome() {}
@@ -426,12 +426,12 @@ public final class Writers {
 	 * final LongChromosome value = LongChromosome
 	 *     .of(Long.MIN_VALUE, Long.MAX_VALUE, 3);
 	 * try (AutoCloseableXMLStreamWriter xml = XML.writer(System.out, "    ")) {
-	 *     Writers.LongChromosome.writer().write(value, xml);
+	 *     Writers.LongChromosome.writer().write(xml, value);
 	 * }
 	 * }
 	 *
 	 * <b>XML output</b>
-	 * <pre> {@code
+	 * {@snippet lang="xml":
 	 * <long-chromosome length="3">
 	 *     <min>-9223372036854775808</min>
 	 *     <max>9223372036854775807</max>
@@ -441,7 +441,7 @@ public final class Writers {
 	 *         <allele>6053786736809578435</allele>
 	 *     </alleles>
 	 * </long-chromosome>
-	 * } </pre>
+	 * }
 	 */
 	public static final class LongChromosome {
 		private LongChromosome() {}
@@ -544,12 +544,12 @@ public final class Writers {
 	 * {@snippet lang="java":
 	 * final DoubleChromosome value = DoubleChromosome.of(0.0, 1.0, 3);
 	 * try (AutoCloseableXMLStreamWriter xml = XML.writer(System.out, "    ")) {
-	 *     Writers.DoubleChromosome.writer().write(value, xml);
+	 *     Writers.DoubleChromosome.writer().write(xml, value);
 	 * }
 	 * }
 	 *
 	 * <b>XML output</b>
-	 * <pre> {@code
+	 * {@snippet lang="xml":
 	 * <double-chromosome length="3">
 	 *     <min>0.0</min>
 	 *     <max>1.0</max>
@@ -559,7 +559,7 @@ public final class Writers {
 	 *         <allele>0.43947528327497376</allele>
 	 *     </alleles>
 	 * </double-chromosome>
-	 * } </pre>
+	 * }
 	 */
 	public static final class DoubleChromosome
 		//extends WriterProvider<io.jenetics.DoubleChromosome>
@@ -673,12 +673,12 @@ public final class Writers {
 	 *     Writers.PermutationChromosome.writer();
 	 *
 	 * try (AutoCloseableXMLStreamWriter xml = XML.writer(System.out, "    ")) {
-	 *     Writers.PermutationChromosome.writer().write(value, xml);
+	 *     writer.write(xml, value);
 	 * }
 	 * }
 	 *
 	 * <b>XML output</b>
-	 * <pre> {@code
+	 * {@snippet lang="xml":
 	 * <permutation-chromosome length="5">
 	 *     <valid-alleles type="java.lang.Integer">
 	 *         <allele>0</allele>
@@ -687,9 +687,9 @@ public final class Writers {
 	 *         <allele>3</allele>
 	 *         <allele>4</allele>
 	 *     </valid-alleles>
-	 *     <order>2 1 3 5 4</order>
+	 *     <order>1 0 2 4 3</order>
 	 * </permutation-chromosome>
-	 * } </pre>
+	 * }
 	 */
 	public static final class PermutationChromosome {
 		private PermutationChromosome() {}
@@ -740,11 +740,11 @@ public final class Writers {
 		 * this method is equivalent to:
 		 * {@snippet lang="java":
 		 * final Writer<PermutationChromosome<Double>> writer =
-		 *     PermutationChromosome.write(text().map(Objects::toString));
+		 *     Writers.PermutationChromosome.writer(text().map(Objects::toString));
 		 * }
 		 *
 		 * Example output:
-		 * <pre> {@code
+		 * {@snippet lang="xml":
 		 * <permutation-chromosome length="15">
 		 *     <valid-alleles type="java.lang.Double">
 		 *         <allele>0.27251556008507416</allele>
@@ -765,7 +765,7 @@ public final class Writers {
 		 *     </valid-alleles>
 		 *     <order>13 12 4 6 8 14 7 2 11 5 3 0 9 10 1</order>
 		 * </permutation-chromosome>
-		 * } </pre>
+		 * }
 		 *
 		 * @param <A> the allele type
 		 * @return a new permutation chromosome writer
@@ -895,12 +895,12 @@ public final class Writers {
 	 *     Writers.Genotype.writer(Writers.DoubleChromosome.writer());
 	 *
 	 * try (AutoCloseableXMLStreamWriter xml = XML.writer(System.out, "    ")) {
-	 *     writer.write(value, xml);
+	 *     writer.write(xml, gt);
 	 * }
 	 * }
 	 *
 	 * <b>XML output</b>
-	 * <pre> {@code
+	 * {@snippet lang="xml":
 	 * <genotype length="2" ngenes="5">
 	 *     <double-chromosome length="3">
 	 *         <min>0.0</min>
@@ -917,10 +917,10 @@ public final class Writers {
 	 *         <alleles>
 	 *             <allele>0.4026521545744768</allele>
 	 *             <allele>0.36137605952663554</allele>
-	 *         <alleles>
+	 *         </alleles>
 	 *     </double-chromosome>
 	 * </genotype>
-	 * } </pre>
+	 * }
 	 */
 	public static final class Genotype {
 		private Genotype() {}
@@ -1053,11 +1053,11 @@ public final class Writers {
 	 *     Writers.Genotypes.writer(Writers.DoubleChromosome.writer());
 	 *
 	 * try (AutoCloseableXMLStreamWriter xml = XML.writer(System.out, "    ")) {
-	 *     writer.write(asList(value), xml);
+	 *     writer.write(xml, List.of(gt));
 	 * }
 	 * }
 	 *
-	 * <pre> {@code
+	 * {@snippet lang="xml":
 	 * <genotypes length="1">
 	 *     <genotype length="2" ngenes="5">
 	 *         <double-chromosome length="3">
@@ -1075,11 +1075,11 @@ public final class Writers {
 	 *             <alleles>
 	 *                 <allele>0.4026521545744768</allele>
 	 *                 <allele>0.36137605952663554</allele>
-	 *             <alleles>
+	 *             </alleles>
 	 *         </double-chromosome>
 	 *     </genotype>
 	 * </genotypes>
-	 * } </pre>
+	 * }
 	 */
 	public static final class Genotypes {
 		private Genotypes() {}

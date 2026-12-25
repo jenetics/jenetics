@@ -30,9 +30,6 @@ import org.gradle.api.tasks.SourceSetOutput
 import org.gradle.kotlin.dsl.extra
 import org.gradle.kotlin.dsl.get
 import java.io.File
-import java.nio.file.Files
-import java.nio.file.Path
-import kotlin.io.path.isRegularFile
 
 /**
  * @author <a href="mailto:franz.wilhelmstoetter@gmail.com">Franz Wilhelmstötter</a>
@@ -60,15 +57,17 @@ fun Project.testClasses(projectName: String): SourceSetOutput {
  * Gets the module name of the project, as configured in the build file.
  */
 var Project.moduleName: String
-	get() = if (this.isModule) this.extra.get("moduleName").toString()
+	get() = if (this.extra.has("moduleName")) this.extra.get("moduleName").toString()
 			else this.name
 	set(value) = this.extra.set("moduleName", value)
 
 /**
- * Checks if the project is configured as a module.
+ * Checks if the project is a Java module, which means that its main source set
+ * contains a `module-info.java` file. Configuring a [moduleName] is not enough.
  */
 val Project.isModule: Boolean
-	get() = this.extra.has("moduleName")
+	get() = this.sourceSets.main.java.srcDirs
+		.any { it.resolve("module-info.java").isFile }
 
 /**
  * Gets all Java sources of the project.
@@ -89,12 +88,6 @@ val Project.compileClasspath: FileCollection
 	get() = this.sourceSets.main.compileClasspath
 
 /**
- * Gets the combined classpath from a list of projects.
- */
-val List<Project>.compileClasspath: FileCollection
-	get() = this.map { it.compileClasspath }.reduce { a, b -> a.plus(b) }
-
-/**
  * Gets all source directories of the project.
  */
 val Project.sourceDirs: List<File>
@@ -111,33 +104,6 @@ val Project.snippetPaths: Set<String>
 				.map { it.absolutePath }
 		}
 		.toSet()
-
-/**
- * Gets the list of defined snippet files.
- */
-val Project.snippetFiles: List<String>
-	get() = this.snippetPaths
-		.flatMap { dir -> Files.list(Path.of(dir)).toList() }
-		.filter { it.isRegularFile() }
-		.map { file -> file.toAbsolutePath().toString() }
-		.toList()
-
-/**
- * Gets the list of snippet classes, including the path.
- */
-val Project.snippetClasses: List<String>
-	get() = this.snippetFiles
-		.map { file ->
-			val index = file.lastIndexOf("/src/main/java/")
-			if (index != -1) {
-				file.substring(index + "/src/main/java/".length)
-					.replace("/$SNIPPET_DIR", "")
-					.replace(".java", "")
-			} else {
-				file
-			}
-		}
-		.toList()
 
 /**
  * Gets the _snippet_ path of a project as string.

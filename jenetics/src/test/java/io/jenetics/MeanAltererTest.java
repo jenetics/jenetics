@@ -27,12 +27,12 @@ import org.testng.Assert;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
-import io.jenetics.distassert.observation.Histogram;
+import io.jenetics.distassert.distribution.DiscreteDistribution;
 import io.jenetics.distassert.observation.Observer;
 import io.jenetics.distassert.observation.Sample;
 import io.jenetics.util.ISeq;
 import io.jenetics.util.MSeq;
-import io.jenetics.util.StableRandomExecutor;
+import io.jenetics.util.Statistics;
 
 /**
  * @author <a href="mailto:franz.wilhelmstoetter@gmail.com">Franz Wilhelmstötter</a>
@@ -61,7 +61,7 @@ public class MeanAltererTest extends AltererTester {
 		Assert.assertEquals(diff(p1, p2), ngenes);
 	}
 
-	@Test(dataProvider = "alterProbabilityParameters")
+	@Test(dataProvider = "alterProbabilityParameters", groups = Statistics.GROUP)
 	public void alterProbability(
 		final Integer ngenes,
 		final Integer nchromosomes,
@@ -71,19 +71,25 @@ public class MeanAltererTest extends AltererTester {
 		final ISeq<Phenotype<DoubleGene, Double>> population =
 			newDoubleGenePopulation(ngenes, nchromosomes, npopulation);
 
+		// Every individual is altered with probability p.
+		final var distribution = DiscreteDistribution.binomial(npopulation, p);
+
 		final var observation = Observer
-			.using(new StableRandomExecutor(123456789))
+			.using(Statistics.executor(123456789))
 			.observe(
-				Sample.repeat(100, samples -> {
+				Sample.repeat(1_000, samples -> {
 					final long alterations = new MeanAlterer<DoubleGene, Double>(p)
 						.alter(population, 1)
 						.alterations();
 					samples.accept(alterations);
 				}),
-				Histogram.Partition.of(0, ngenes*nchromosomes*npopulation, 20)
+				distribution.partition()
 			);
 
-		assertThat(observation).isNormal();
+		// The small p-value accounts for the number of tested parameters.
+		assertThat(observation)
+			.usingHypothesisTester(Statistics.tester(0.001))
+			.follows(distribution);
 	}
 
 	@DataProvider(name = "alterProbabilityParameters")

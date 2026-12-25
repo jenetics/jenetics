@@ -44,7 +44,7 @@ import io.jenetics.xml.stream.Reader.Type;
 /**
  * XML reader class, used for reading objects in XML format.
  * <b>XML</b>
- * <pre> {@code
+ * {@snippet lang="xml":
  * <int-chromosome length="3">
  *     <min>-2147483648</min>
  *     <max>2147483647</max>
@@ -54,7 +54,7 @@ import io.jenetics.xml.stream.Reader.Type;
  *         <allele>-88668137</allele>
  *     </alleles>
  * </int-chromosome>
- * } </pre>
+ * }
  *
  * <b>Reader definition</b>
  * {@snippet lang="java":
@@ -206,7 +206,9 @@ public abstract class Reader<T> {
 	 * Return a {@code Reader} for reading an attribute of an element.
 	 * <p>
 	 * <b>XML</b>
-	 * <pre> {@code <element length="3"/>}
+	 * {@snippet lang="xml":
+	 * <element length="3"/>
+	 * }
 	 *
 	 * <b>Reader definition</b>
 	 * {@snippet lang="java":
@@ -216,7 +218,7 @@ public abstract class Reader<T> {
 	 *         "element",
 	 *         attr("length").map(Integer::parseInt)
 	 *     );
-	 * } </pre>
+	 * }
 	 *
 	 * @param name the attribute name
 	 * @return an attribute reader
@@ -230,7 +232,9 @@ public abstract class Reader<T> {
 	 * Return a {@code Reader} for reading the text of an element.
 	 * <p>
 	 * <b>XML</b>
-	 * <pre> {@code <element>1234<element>}
+	 * {@snippet lang="xml":
+	 * <element>1234</element>
+	 * }
 	 *
 	 * <b>Reader definition</b>
 	 * {@snippet lang="java":
@@ -240,7 +244,7 @@ public abstract class Reader<T> {
 	 *         "element",
 	 *         text().map(Integer::parseInt)
 	 *     );
-	 * } </pre>
+	 * }
 	 *
 	 * @return an element text reader
 	 */
@@ -254,7 +258,9 @@ public abstract class Reader<T> {
 	 *
 	 * <p>
 	 * <b>XML</b>
-	 * <pre> {@code <property name="size">1234<property>}
+	 * {@snippet lang="xml":
+	 * <property name="size">1234</property>
+	 * }
 	 *
 	 * <b>Reader definition</b>
 	 * {@snippet lang="java":
@@ -269,7 +275,7 @@ public abstract class Reader<T> {
 	 *         attr("name"),
 	 *         text().map(Integer::parseInt)
 	 *     );
-	 * } </pre>
+	 * }
 	 *
 	 * @param generator the generator function, which build the result object
 	 *        from the given parameter array
@@ -299,9 +305,9 @@ public abstract class Reader<T> {
 	 * the given parent element {@code name}.
 	 * <p>
 	 * <b>XML</b>
-	 * <pre> {@code
-	 * <min><property name="size">1234<property></min>}
-	 * </pre>
+	 * {@snippet lang="xml":
+	 * <min><property name="size">1234</property></min>
+	 * }
 	 *
 	 * <b>Reader definition</b>
 	 * {@snippet lang="java":
@@ -349,13 +355,13 @@ public abstract class Reader<T> {
 	 * child {@code reader}, and returns it as a list of these elements.
 	 * <p>
 	 * <b>XML</b>
-	 * <pre> {@code
+	 * {@snippet lang="xml":
 	 * <properties length="3">
 	 *     <property>-1878762439</property>
 	 *     <property>-957346595</property>
 	 *     <property>-88668137</property>
 	 * </properties>
-	 * } </pre>
+	 * }
 	 *
 	 * <b>Reader definition</b>
 	 * {@snippet lang="java":
@@ -656,8 +662,8 @@ final class ListResult implements ReaderResult {
 
 	@Override
 	public void put(final Object value) {
-		if (value instanceof List) {
-			_value.addAll((List<?>)value);
+		if (value instanceof List<?> list) {
+			_value.addAll(list);
 		} else {
 			_value.add(value);
 		}

@@ -64,7 +64,7 @@ public class KnapsackFitnessThreshold {
 
 	void main(final String[] args) throws InterruptedException {
 		final Runner<Double, BitGene, Double> runner = Runner.of(
-			threshold -> KNAPSACK,
+			_ -> KNAPSACK,
 			Limits::byFitnessThreshold,
 			TRIAL_METER,
 			Writer.text().map(Object::toString),

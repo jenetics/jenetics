@@ -42,13 +42,15 @@ import java.nio.file.Path;
  *
  * // Writing the population to disk.
  * final File file = new File("population.bin");
- * IO.object.write(result.getPopulation(), file);
+ * IO.object.write(result.population(), file);
  *
  * // Reading the population from disk.
- * @SuppressWarnings("unchecked)
- * ISeq<Phenotype<G, C>> population = (ISeq<Phenotype<G, C>>)IO.object.read(file);
- * EvolutionStream<DoubleGene, Double> stream = Engine
- *     .build(ff, gtf)
+ * @SuppressWarnings("unchecked")
+ * ISeq<Phenotype<DoubleGene, Double>> population =
+ *     (ISeq<Phenotype<DoubleGene, Double>>)IO.object.read(file);
+ * EvolutionStream<DoubleGene, Double> next = Engine
+ *     .builder(ff, gtf)
+ *     .build()
  *     .stream(population, 1);
  * }
  *

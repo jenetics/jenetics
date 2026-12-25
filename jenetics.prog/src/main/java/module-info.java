@@ -19,6 +19,15 @@
  */
 
 /**
+ * This module contains classes for doing Genetic Programming (GP).
+ * <p>
+ * Programs are represented as trees of operations
+ * ({@link io.jenetics.prog.op.Op}), which are evolved with the evolution
+ * {@link io.jenetics.engine.Engine} of the base module. The module comes with a
+ * set of mathematical operations ({@link io.jenetics.prog.op.MathOp}) and
+ * contains classes for solving symbolic
+ * {@linkplain io.jenetics.prog.regression regression} problems.
+ *
  * @author <a href="mailto:franz.wilhelmstoetter@gmail.com">Franz Wilhelmstötter</a>
  * @since 7.0
  */
