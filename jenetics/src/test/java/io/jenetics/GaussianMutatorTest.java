@@ -20,10 +20,13 @@
 package io.jenetics;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 import static io.jenetics.distassert.assertion.Assertions.assertThat;
 
+import java.util.Random;
 import java.util.random.RandomGenerator;
 
+import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
 import io.jenetics.distassert.observation.Histogram;
@@ -72,6 +75,65 @@ public class GaussianMutatorTest extends MutatorTester {
 		assertThat(observation)
 			.withinRange(interval)
 			.isNormal(mean, stddev);
+	}
+
+	@Test(dataProvider = "shapes")
+	public void mean(
+		final double min,
+		final double max,
+		final double shift,
+		final double expected
+	) {
+		final var shape = new GaussianMutator.Shape(shift, 5);
+		final var range = new DoubleRange(min, max);
+		assertThat(shape.mean(range)).isEqualTo(expected);
+	}
+
+	@DataProvider
+	public Object[][] shapes() {
+		return new Object[][] {
+			// min, max, shift, expected mean
+			{0.0, 10.0, -1.0, 0.0},
+			{0.0, 10.0, 0.0, 5.0},
+			{0.0, 10.0, 1.0, 10.0},
+			{-10.0, 10.0, -1.0, -10.0},
+			{-10.0, 10.0, 0.0, 0.0},
+			{-10.0, 10.0, 0.5, 5.0},
+			{-10.0, 10.0, 1.0, 10.0},
+			{10.0, 12.0, 0.0, 11.0},
+			{-12.0, -10.0, 0.0, -11.0},
+			{100.0, 200.0, 0.5, 175.0}
+		};
+	}
+
+	@Test(dataProvider = "ranges")
+	public void mutateIsCenteredInRange(final double min, final double max) {
+		final var mutator = new GaussianMutator<DoubleGene, Double>();
+		final var gene = DoubleGene.of(min, min, max);
+		final var random = new Random(123);
+
+		final int samples = 10_000;
+		double sum = 0;
+		for (int i = 0; i < samples; ++i) {
+			final var mutated = mutator.mutate(gene, random);
+			assertThat(mutated.isValid()).isTrue();
+			sum += mutated.allele();
+		}
+
+		// The default shape is symmetric around the center of the range.
+		assertThat(sum/samples)
+			.isCloseTo(min + (max - min)/2.0, within((max - min)*0.02));
+	}
+
+	@DataProvider
+	public Object[][] ranges() {
+		return new Object[][] {
+			{0.0, 10.0},
+			{-10.0, 10.0},
+			{10.0, 11.0},
+			{-11.0, -10.0},
+			{100.0, 200.0}
+		};
 	}
 
 	@Test
