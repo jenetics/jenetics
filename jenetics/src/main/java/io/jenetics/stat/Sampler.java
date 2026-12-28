@@ -76,7 +76,9 @@ public interface Sampler {
 	 * @return a new sample point between {@code [min, max)}
 	 */
 	default int sample(RandomGenerator random, IntRange range) {
-		return (int)sample(random, new DoubleRange(range.min(), range.max()));
+		return (int)Math.floor(
+			sample(random, new DoubleRange(range.min(), range.max()))
+		);
 	}
 
 }
