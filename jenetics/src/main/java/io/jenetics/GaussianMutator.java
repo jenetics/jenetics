@@ -56,7 +56,7 @@ public class GaussianMutator<
 	 * values shifts it right and negative values left. Its value
 	 * must be within the range of {@code [-1, 1]}. This restriction ensures the
 	 * numerical stability of the mutator. The actual µ value is calculated as
-	 * follows: {@code µ = (shift + 1)*((max - min)/2)}.
+	 * follows: {@code µ = min + (shift + 1)*((max - min)/2)}.
 	 * <br>
 	 * <img src="doc-files/gaussian-mutator-shift.svg" alt="Shift graph" width="500"/>
 	 * <br>
@@ -103,11 +103,8 @@ public class GaussianMutator<
 
 		@Override
 		public double sample(final RandomGenerator random, final DoubleRange range) {
-			final var sig = (range.max() - range.min())/2.0;
-			final var mean = sig + sig*shift;
-			final var stddev = sig/sigma;
-
-			return Samplers.gaussian(mean, stddev).sample(random, range);
+			return Samplers.gaussian(mean(range), stddev(range))
+				.sample(random, range);
 		}
 
 		double stddev(final DoubleRange range) {
@@ -115,7 +112,7 @@ public class GaussianMutator<
 		}
 
 		double mean(final DoubleRange range) {
-			return (shift + 1)*((range.max() - range.min())/2.0);
+			return range.min() + (shift + 1)*((range.max() - range.min())/2.0);
 		}
 
 	}
