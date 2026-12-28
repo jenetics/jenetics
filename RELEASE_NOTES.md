@@ -10,6 +10,7 @@
 #### Bugs
 
 * [#970](https://github.com/jenetics/jenetics/pull/970): Fix mean calculation in `SimulatedBinaryCrossover`. The created genes are now centered on the mean of the parents.
+* Fix mean calculation in `GaussianMutator`. The minimum of the gene range is now part of the mean value, so the created genes are centered within the gene range.
 
 #### AI-assisted improvements
 
