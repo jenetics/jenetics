@@ -27,6 +27,7 @@ import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
 import io.jenetics.distassert.distribution.DiscreteDistribution;
+import io.jenetics.stat.Sampler;
 import io.jenetics.util.ISeq;
 import io.jenetics.util.IntRange;
 import io.jenetics.util.MSeq;
@@ -75,6 +76,24 @@ public class ShiftMutatorTest extends MutatorTester {
 			assertThatNoException().isThrownBy(() ->
 				ShiftMutator.RangeRandom.UNIFORM.newRange(random, 100)
 			);
+		}
+	}
+
+	@Test
+	public void samplerRangeRandom() {
+		final var random = new Random(123);
+		final var ranges = ShiftMutator.RangeRandom.of(Sampler.UNIFORM);
+
+		for (int length = 2; length <= 10; ++length) {
+			int min = length;
+			int max = 0;
+			for (int i = 0; i < 1_000; ++i) {
+				final var range = ranges.newRange(random, length);
+				min = Math.min(min, range.a());
+				max = Math.max(max, range.c());
+			}
+			assertThat(min).isEqualTo(0);
+			assertThat(max).isEqualTo(length);
 		}
 	}
 

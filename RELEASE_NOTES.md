@@ -11,6 +11,7 @@
 
 * [#970](https://github.com/jenetics/jenetics/pull/970): Fix mean calculation in `SimulatedBinaryCrossover`. The created genes are now centered on the mean of the parents.
 * Fix mean calculation in `GaussianMutator`. The minimum of the gene range is now part of the mean value, so the created genes are centered within the gene range.
+* Fix the sampler based `ShiftMutator.RangeRandom.of` method, which could throw an `IllegalArgumentException` for valid chromosome lengths. Its ranges, and the ones of `ShuffleMutator.RangeRandom.of`, can now include the last gene.
 
 #### AI-assisted improvements
 
