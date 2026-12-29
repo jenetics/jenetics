@@ -19,9 +19,11 @@
  */
 package io.jenetics;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNoException;
 import static io.jenetics.TestUtils.newDoubleGenePopulation;
 
+import java.util.Random;
 import java.util.random.RandomGenerator;
 
 import org.testng.Assert;
@@ -29,6 +31,7 @@ import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
 import io.jenetics.distassert.distribution.DiscreteDistribution;
+import io.jenetics.stat.Sampler;
 import io.jenetics.util.ISeq;
 import io.jenetics.util.MSeq;
 import io.jenetics.util.Statistics;
@@ -66,6 +69,24 @@ public class ShuffleMutatorTest extends MutatorTester {
 			assertThatNoException().isThrownBy(() ->
 				ShuffleMutator.RangeRandom.UNIFORM.newRange(random, 100)
 			);
+		}
+	}
+
+	@Test
+	public void samplerRangeRandom() {
+		final var random = new Random(123);
+		final var ranges = ShuffleMutator.RangeRandom.of(Sampler.UNIFORM);
+
+		for (int length = 2; length <= 10; ++length) {
+			int min = length;
+			int max = 0;
+			for (int i = 0; i < 1_000; ++i) {
+				final var range = ranges.newRange(random, length);
+				min = Math.min(min, range.a());
+				max = Math.max(max, range.b());
+			}
+			assertThat(min).isEqualTo(0);
+			assertThat(max).isEqualTo(length);
 		}
 	}
 
