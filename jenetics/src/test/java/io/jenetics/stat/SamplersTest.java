@@ -23,7 +23,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 import static io.jenetics.distassert.assertion.Assertions.assertThat;
 
+import java.util.Random;
 import java.util.random.RandomGenerator;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
@@ -36,6 +39,7 @@ import io.jenetics.distassert.observation.Interval;
 import io.jenetics.distassert.observation.Observer;
 import io.jenetics.distassert.observation.Sample;
 import io.jenetics.util.DoubleRange;
+import io.jenetics.util.IntRange;
 import io.jenetics.util.RandomRegistry;
 import io.jenetics.util.StableRandomExecutor;
 
@@ -43,6 +47,19 @@ import io.jenetics.util.StableRandomExecutor;
  * @author <a href="mailto:franz.wilhelmstoetter@gmail.com">Franz Wilhelmstötter</a>
  */
 public class SamplersTest {
+
+	@Test
+	public void uniformIntSampleOfNegativeRange() {
+		final var random = new Random(123);
+		final var range = new IntRange(-3, 3);
+
+		final var samples = IntStream.range(0, 1_000)
+			.map(_ -> Sampler.UNIFORM.sample(random, range))
+			.boxed()
+			.collect(Collectors.toSet());
+
+		assertThat(samples).containsExactlyInAnyOrder(-3, -2, -1, 0, 1, 2);
+	}
 
 	@Test
 	public void linearMeanOneHalf() {
