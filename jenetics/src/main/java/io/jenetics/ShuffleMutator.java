@@ -124,8 +124,8 @@ public class ShuffleMutator<
 					);
 				}
 
-				final int lng = lengthSampler.sample(random, new IntRange(1, size));
-				final int a = indexSampler.sample(random, new IntRange(0, size - lng));
+				final int lng = lengthSampler.sample(random, new IntRange(1, size + 1));
+				final int a = indexSampler.sample(random, new IntRange(0, size - lng + 1));
 				final int b = a + lng;
 
 				return new Range(a, b);

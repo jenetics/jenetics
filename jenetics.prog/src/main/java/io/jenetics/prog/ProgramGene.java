@@ -45,7 +45,7 @@ import io.jenetics.prog.op.Program;
  * final ProgramGene<Double> program = engine.stream()
  *     .limit(300)
  *     .collect(EvolutionResult.toBestGenotype())
- *     .getGene();
+ *     .gene();
  *
  * final double result = program.eval(3.4);
  * }

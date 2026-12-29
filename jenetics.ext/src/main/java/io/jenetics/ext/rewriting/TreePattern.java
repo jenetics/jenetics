@@ -93,8 +93,8 @@ import io.jenetics.ext.util.TreeNode;
  * {@snippet lang="java":
  * final TreePattern<String> pattern = TreePattern.compile("add($x,$y,1)");
  * final Map<Var<String>, Tree<String, ?>> vars = Map.of(
- *     Var.of("x"), TreeNode.parse("sin(x)"),
- *     Var.of("y"), TreeNode.parse("sin(y)")
+ *     new Var<>("x"), TreeNode.parse("sin(x)"),
+ *     new Var<>("y"), TreeNode.parse("sin(y)")
  * );
  *
  * final Tree<String, ?> tree = pattern.expand(vars);

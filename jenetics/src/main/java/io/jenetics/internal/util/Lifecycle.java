@@ -397,7 +397,7 @@ public final class Lifecycle {
 		 * use case for this method is when additional initialization of the
 		 * value is needed.
 		 * {@snippet lang="java":
-		 * final var file = CloseableValue.of(
+		 * final var file = new IOValue<>(
 		 *     Files.createFile(Path.of("some_file")),
 		 *     Files::deleteIfExists
 		 * );

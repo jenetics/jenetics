@@ -56,7 +56,7 @@ public final class Path implements Iterable<Path>, Comparable<Path> {
 			return switch (this) {
 				case Index(var i) -> switch (other) {
 					case Index(var oi) -> Integer.compare(i, oi);
-					case Field oe -> -1;
+					case Field _ -> -1;
 				};
 				case Field e -> switch (other) {
 					case Field oe -> {
@@ -70,7 +70,7 @@ public final class Path implements Iterable<Path>, Comparable<Path> {
 							yield cmp;
 						}
 					}
-					case Index oe -> 1;
+					case Index _ -> 1;
 				};
 			};
 		}

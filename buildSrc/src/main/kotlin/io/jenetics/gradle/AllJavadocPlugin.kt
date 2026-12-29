@@ -19,22 +19,31 @@
  */
 package io.jenetics.gradle
 
+import io.jenetics.gradle.Constants.SNIPPET_DIR
 import io.jenetics.gradle.dsl.allJava
 import io.jenetics.gradle.dsl.compileClasspath
 import io.jenetics.gradle.dsl.isModule
+import io.jenetics.gradle.dsl.main
 import io.jenetics.gradle.dsl.moduleName
-import io.jenetics.gradle.dsl.snippetClasses
 import io.jenetics.gradle.dsl.snippetPathString
+import io.jenetics.gradle.dsl.sourceSets
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.attributes.LibraryElements
+import org.gradle.api.attributes.Usage
+import org.gradle.api.file.FileCollection
+import org.gradle.api.plugins.JavaPlugin
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
-import org.gradle.api.tasks.bundling.Jar
+import org.gradle.api.tasks.compile.JavaCompile
 import org.gradle.api.tasks.javadoc.Javadoc
 import org.gradle.api.tasks.util.PatternFilterable
 import org.gradle.external.javadoc.StandardJavadocDocletOptions
 import org.gradle.kotlin.dsl.create
+import org.gradle.kotlin.dsl.named
+import org.gradle.kotlin.dsl.register
 import org.gradle.kotlin.dsl.withType
+import org.gradle.language.base.plugins.LifecycleBasePlugin
 
 /**
  * Plugin which configures the {@code javadoc} task and adds an {@code alljavadoc}
@@ -76,9 +85,17 @@ class AllJavadocPlugin : Plugin<Project> {
     override fun apply(project: Project) {
         val extensions = project.extensions.create<AllJavadocExtension>("alljavadoc")
 
+		project.subprojects {
+			plugins.withType<JavaPlugin> {
+				setupSnippets(this@subprojects)
+			}
+		}
+
 		project.gradle.projectsEvaluated {
 			val modules: List<Project> = extensions.modules.get()
 				.map { project.project(it) }
+
+			val modulesClasspath = modulesClasspath(project, modules)
 
 			project.tasks.register("alljavadoc", Javadoc::class.java) {
 				modularity.inferModulePath.set(true)
@@ -86,7 +103,7 @@ class AllJavadocPlugin : Plugin<Project> {
 				source += modules.allJava.matching {
 					extensions.files.orNull?.invoke(this)
 				}
-				classpath += modules.compileClasspath
+				classpath += modulesClasspath
 
 				val opts = options as StandardJavadocDocletOptions
 
@@ -106,13 +123,6 @@ class AllJavadocPlugin : Plugin<Project> {
 			}
 
 			project.subprojects {
-				// The snippet classes must not be part of class file jars.
-				tasks.withType<Jar> {
-					snippetClasses.forEach {
-						exclude("**/$it*.class")
-					}
-				}
-
 				tasks.named("javadoc", Javadoc::class.java) {
 					source = allJava.matching {
 						extensions.files.orNull?.invoke(this)
@@ -131,6 +141,11 @@ class AllJavadocPlugin : Plugin<Project> {
 					if (isModule) {
 						opts.addStringsOption("-module-source-path")
 							.value = listOf("${moduleName}=${projectDir}/src/main/java")
+					} else {
+						// Makes the classes, which are excluded from the Javadoc,
+						// available for the documented classes.
+						opts.addPathOption("sourcepath")
+							.value = sourceSets.main.java.srcDirs.toList()
 					}
 
 					doLast {
@@ -148,5 +163,65 @@ class AllJavadocPlugin : Plugin<Project> {
 			}
 		}
     }
+
+	/**
+	 * Creates the classpath of the given modules as configuration of the given
+	 * project. Resolving the configurations of the modules directly, from a task
+	 * of a different project, is not allowed by Gradle and fails for parallel
+	 * builds.
+	 */
+	private fun modulesClasspath(project: Project, modules: List<Project>): FileCollection {
+		project.pluginManager.apply("jvm-ecosystem")
+
+		val dependencies = modules
+			.map { project.dependencies.project(mapOf("path" to it.path)) }
+			.toTypedArray()
+
+		// The root project has the same coordinates as the 'jenetics' module. With
+		// a non-detached configuration, the module would be replaced by the root
+		// project and its JAR would be missing.
+		return project.configurations.detachedConfiguration(*dependencies).apply {
+			attributes {
+				attribute(
+					Usage.USAGE_ATTRIBUTE,
+					project.objects.named<Usage>(Usage.JAVA_RUNTIME)
+				)
+				attribute(
+					LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE,
+					project.objects.named<LibraryElements>(LibraryElements.JAR)
+				)
+			}
+		}
+	}
+
+	/**
+	 * The external Javadoc snippets are compiled by their own task. They are not
+	 * part of the main classes and the published JARs.
+	 */
+	private fun setupSnippets(project: Project) {
+		val main = project.sourceSets.main
+		val snippets = "**/$SNIPPET_DIR/**"
+
+		main.java.exclude(snippets)
+
+		val compileSnippets = project.tasks.register<JavaCompile>("compileSnippets") {
+			description = "Compiles the external Javadoc snippets."
+			group = LifecycleBasePlugin.VERIFICATION_GROUP
+
+			source = project.files(main.java.srcDirs).asFileTree.matching {
+				include("$snippets/*.java")
+			}
+			classpath = main.output + main.compileClasspath
+			destinationDirectory.set(
+				project.layout.buildDirectory.dir("classes/java/snippets")
+			)
+
+			// Otherwise, the main sources are added to the source path and
+			// compiled again.
+			modularity.inferModulePath.set(false)
+		}
+
+		project.tasks.named("check") { dependsOn(compileSnippets) }
+	}
 
 }

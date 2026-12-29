@@ -42,6 +42,7 @@ dependencies {
 	testImplementation(libs.assertj.core)
 	testImplementation(libs.equalsverifier)
 	testImplementation(libs.testng)
+	testImplementation(project(":jenetics.distassert"))
 	testImplementation(project.testClasses(":jenetics"))
 
 	jmh(libs.commons.csv)

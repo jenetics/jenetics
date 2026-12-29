@@ -38,7 +38,7 @@ import io.jenetics.internal.util.Named;
 import io.jenetics.util.Factory;
 import io.jenetics.util.ISeq;
 import io.jenetics.util.RandomRegistry;
-import io.jenetics.util.StableRandomExecutor;
+import io.jenetics.util.Statistics;
 import io.jenetics.util.TestData;
 
 /**
@@ -106,16 +106,16 @@ public class RouletteWheelSelectorTest
 		});
 	}
 
-	@Test(dataProvider = "expectedDistribution")
+	@Test(dataProvider = "expectedDistribution", groups = Statistics.GROUP)
 	public void selectDistribution(final Named<double[]> expected, final Optimize opt) {
 		final var observation = Observer
-			.using(new StableRandomExecutor(1234561))
+			.using(Statistics.executor(1234561))
 			.observe(
-				SelectorTester.sampler(
+				SelectorTester.independentSampler(
 					new RouletteWheelSelector<>(),
 					opt,
 					POPULATION_COUNT,
-					50
+					2_000
 				)
 			);
 
@@ -124,7 +124,9 @@ public class RouletteWheelSelectorTest
 			expected.value
 		);
 
-		assertThat(observation).follows(distribution);
+		assertThat(observation)
+			.usingHypothesisTester(Statistics.tester(0.05))
+			.follows(distribution);
 	}
 
 	@DataProvider(name = "expectedDistribution")

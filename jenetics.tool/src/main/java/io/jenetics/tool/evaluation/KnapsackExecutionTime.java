@@ -64,7 +64,7 @@ public class KnapsackExecutionTime {
 
 	void main(final String[] args) throws InterruptedException {
 		final Runner<Long, BitGene, Double> runner = Runner.of(
-			duration -> KNAPSACK,
+			_ -> KNAPSACK,
 			duration -> Limits.byExecutionTime(Duration.ofMillis(duration)),
 			TRIAL_METER,
 			Writer.text().map(Object::toString),

@@ -220,8 +220,8 @@ public final class Limits {
 	 * {@snippet lang="java":
 	 * final Phenotype<DoubleGene, Double> result = engine.stream()
 	 *     .limit(byFitnessConvergence(5, 15, (s, l) -> {
-	 *          final double div = max(abs(s.getMean()), abs(l.getMean()));
-	 *          final var eps = abs(s.getMean() - l.getMean())/(div <= 10E-20 ? 1.0 : div);
+	 *          final double div = max(abs(s.mean()), abs(l.mean()));
+	 *          final var eps = abs(s.mean() - l.mean())/(div <= 10E-20 ? 1.0 : div);
 	 *          return eps >= 10E-5;
 	 *     }))
 	 *     .collect(toBestPhenotype());
@@ -427,7 +427,7 @@ public final class Limits {
 	 * {@snippet lang="java":
 	 * final Predicate<EvolutionResult<DoubleGene, ?>> limit =
 	 *     byGeneConvergence(
-	 *         stat -> stat.getMax()*convergenceRate <= stat.getMean(),
+	 *         stat -> stat.max()*convergenceRate <= stat.mean(),
 	 *         convergedGeneRate
 	 *     );
 	 * }

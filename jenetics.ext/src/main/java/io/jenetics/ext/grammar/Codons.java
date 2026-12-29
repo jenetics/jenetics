@@ -42,11 +42,11 @@ import io.jenetics.ext.grammar.Cfg.Rule;
  * // Create 'classic' codons from a bit-chromosome, where
  * // the genes are split into 8-bit junks and converted
  * // into unsigned int values.
- * final Codons codons = Codons.ofBitGenes(BitChromosome.of(10_000));
+ * final Codons bitCodons = Codons.ofBitGenes(BitChromosome.of(10_000));
  *
  * // Creating a codons object from an integer chromosome.
  * final var ich = IntegerChromosome.of(new IntRange(0, 256), 1_000);
- * final var codons = Codons.ofIntegerGenes(ich);
+ * final Codons intCodons = Codons.ofIntegerGenes(ich);
  * }
  *
  * @author <a href="mailto:franz.wilhelmstoetter@gmail.com">Franz Wilhelmstötter</a>

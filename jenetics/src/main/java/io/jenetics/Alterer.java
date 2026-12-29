@@ -32,7 +32,7 @@ import io.jenetics.util.Seq;
  * final Engine<DoubleGene, Double> engine = Engine
  *     .builder(ff, gtf)
  *     .alterers(
- *         new Crossover<>(0.1),
+ *         new SinglePointCrossover<>(0.1),
  *         new Mutator<>(0.05),
  *         new MeanAlterer<>(0.2))
  *     .build();

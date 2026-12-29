@@ -6155,7 +6155,7 @@ shift
 \end_inset
 
 
-\begin_inset Formula $\left(S+1\right)D$
+\begin_inset Formula $g_{min}+\left(S+1\right)D$
 \end_inset
 
 ,

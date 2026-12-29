@@ -19,6 +19,7 @@
  */
 package io.jenetics.distassert.assertion;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static io.jenetics.distassert.assertion.Assertions.assertThat;
 
 import java.util.Random;
@@ -70,6 +71,31 @@ public class AssertionsTest {
 			.usingHypothesisTester(tester)
 			.withinRange(interval)
 			.isNormal(0, 1);
+	}
+
+	@Test(dataProvider = "outliers")
+	public void rejectResidual(final double outlier) {
+		final var observation = Sampler.observe(
+			samples -> samples
+				.acceptAll(new Random(123).doubles(10_000))
+				.accept(outlier),
+			Histogram.Partition.of(0, 1, 20)
+		);
+
+		assertThatThrownBy(() -> assertThat(observation).isUniform())
+			.isInstanceOf(AssertionError.class)
+			.hasMessageContaining("outside the histogram interval");
+		assertThatThrownBy(() -> assertThat(observation.histogram()).isUniform())
+			.isInstanceOf(AssertionError.class)
+			.hasMessageContaining("outside the histogram interval");
+
+		assertThat(observation).ignoringResidual().isUniform();
+		assertThat(observation.histogram()).ignoringResidual().isUniform();
+	}
+
+	@DataProvider
+	public Object[][] outliers() {
+		return new Object[][] {{-0.5}, {1.0}, {5.0}};
 	}
 
 	@DataProvider

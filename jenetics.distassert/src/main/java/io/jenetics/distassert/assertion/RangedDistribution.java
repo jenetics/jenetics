@@ -23,9 +23,6 @@ import static java.lang.Math.clamp;
 import static java.util.Objects.requireNonNull;
 
 import java.util.Objects;
-import java.util.function.DoubleUnaryOperator;
-
-import org.apache.commons.math4.legacy.analysis.integration.SimpsonIntegrator;
 
 import io.jenetics.distassert.distribution.Cdf;
 import io.jenetics.distassert.distribution.Distribution;
@@ -47,13 +44,18 @@ import io.jenetics.distassert.observation.Interval;
  */
 final class RangedDistribution implements Distribution {
 
-	private static final int MAX_EVALUATIONS = 1_000_000;
+	/**
+	 * Minimal probability mass of the range, in ULPs of the CDF values. Below
+	 * this limit, the difference of the CDF values is dominated by rounding
+	 * errors.
+	 */
+	private static final double MIN_MASS_ULPS = 1.0e4;
 
 	private final Distribution distribution;
 	private final Interval range;
 
-	private final Pdf distPdf;
-	private final double distPdfScale;
+	private final double minProbability;
+	private final double mass;
 
 	private RangedDistribution(
 		final Distribution distribution,
@@ -62,43 +64,33 @@ final class RangedDistribution implements Distribution {
 		this.distribution = requireNonNull(distribution);
 		this.range = requireNonNull(range);
 
-		distPdf = distribution.pdf();
-		distPdfScale = 1.0/integrate(distPdf::apply, range.min(), range.max());
-	}
+		final var cdf = distribution.cdf();
+		final var maxProbability = cdf.apply(range.max());
+		minProbability = cdf.apply(range.min());
+		mass = maxProbability - minProbability;
 
-	private double integrate(
-		final DoubleUnaryOperator fn,
-		final double min,
-		final double max
-	) {
-		return new SimpsonIntegrator().integrate(
-			MAX_EVALUATIONS,
-			fn::applyAsDouble,
-			min, max
-		);
+		if (!(mass > MIN_MASS_ULPS*Math.ulp(maxProbability))) {
+			throw new IllegalArgumentException(
+				"Probability of %s within %s is too small: %s."
+					.formatted(distribution, range, mass)
+			);
+		}
 	}
 
 	@Override
 	public Pdf pdf() {
-		if (NumericalContext.CONTEXT.isOne(distPdfScale)) {
-			return distribution.pdf();
-		}
-
+		final var pdf = distribution.pdf();
 		return x -> {
-			if (x < range.min() || x > range().max()) {
+			if (x < range.min() || x > range.max()) {
 				return 0;
 			}
-			return distPdf.apply(x)*distPdfScale;
+			return pdf.apply(x)/mass;
 		};
 	}
 
 	@Override
 	public Cdf cdf() {
-		if (NumericalContext.CONTEXT.isOne(distPdfScale)) {
-			return distribution.cdf();
-		}
-
-		final var pdf = pdf();
+		final var cdf = distribution.cdf();
 		return x -> {
 			if (x <= range.min()) {
 				return 0;
@@ -107,7 +99,7 @@ final class RangedDistribution implements Distribution {
 				return 1;
 			}
 
-			return clamp(integrate(pdf::apply, range.min(), x), 0, 1);
+			return clamp((cdf.apply(x) - minProbability)/mass, 0, 1);
 		};
 	}
 
@@ -154,6 +146,8 @@ final class RangedDistribution implements Distribution {
 	 * @param distribution the distribution, where only a range is valid
 	 * @param range the range of the distribution
 	 * @return a distribution, restricted to the given {@code range}
+	 * @throws IllegalArgumentException if the probability of the {@code range}
+	 *         is too small for normalizing the restricted distribution
 	 */
 	static Distribution of(final Distribution distribution, final Interval range) {
 		if (distribution.domain().equals(range)) {

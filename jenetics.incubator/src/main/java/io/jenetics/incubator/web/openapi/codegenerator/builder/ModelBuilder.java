@@ -91,19 +91,29 @@ public final class ModelBuilder implements CodeBuilder {
 	 * ************************************************************************/
 
 	static void main() throws IOException {
+
 		final var api = API.readResource("/museum-api.yaml");
 
-		final var buildDir = Path.of(
-			"./jenetics.incubator/build/generated/sources/openapi/"
-		);
-		Files.createDirectories(buildDir);
+		new ApiContext(api, "com.museum.model").call(() -> {
+			try {
+				final var buildDir = Path.of(
+					"./jenetics.incubator/build/generated/sources/openapi/"
+				);
+				Files.createDirectories(buildDir);
 
-		final var model = new JCodeModel();
-		new ModelBuilder(api, "com.museum.model").build(model);
+				final var model = new JCodeModel();
+				new ModelBuilder(api, "com.museum.model").build(model);
 
-		var writer = new JCMWriter(model);
-		writer.setCharset(Charset.defaultCharset());
-		writer.build(buildDir.toFile());
+				var writer = new JCMWriter(model);
+				writer.setCharset(Charset.defaultCharset());
+				writer.build(buildDir.toFile());
+			} catch (Exception e) {
+				throw new RuntimeException(e);
+			}
+
+			return null;
+		});
+
 	}
 
 }

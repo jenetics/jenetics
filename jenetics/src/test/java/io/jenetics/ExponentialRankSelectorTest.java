@@ -35,7 +35,7 @@ import io.jenetics.distassert.observation.Observer;
 import io.jenetics.internal.util.Named;
 import io.jenetics.util.Factory;
 import io.jenetics.util.RandomRegistry;
-import io.jenetics.util.StableRandomExecutor;
+import io.jenetics.util.Statistics;
 import io.jenetics.util.TestData;
 
 /**
@@ -55,7 +55,7 @@ public class ExponentialRankSelectorTest
 		return ExponentialRankSelector::new;
 	}
 
-	@Test(dataProvider = "expectedDistribution")
+	@Test(dataProvider = "expectedDistribution", groups = Statistics.GROUP)
 	public void selectDistribution(
 		final Double c,
 		final Named<double[]> expected,
@@ -63,13 +63,13 @@ public class ExponentialRankSelectorTest
 	) {
 		final var seed = 67;
 		final var observation = Observer
-			.using(new StableRandomExecutor(seed))
+			.using(Statistics.executor(seed))
 			.observe(
-				SelectorTester.sampler(
+				SelectorTester.independentSampler(
 					new ExponentialRankSelector<>(c),
 					opt,
 					POPULATION_COUNT,
-					50
+					2_000
 				)
 			);
 
@@ -77,8 +77,9 @@ public class ExponentialRankSelectorTest
 			observation.histogram().partition(),
 			expected.value
 		);
-
+		// The small p-value accounts for the number of tested distributions.
 		assertThat(observation)
+			.usingHypothesisTester(Statistics.tester(0.001))
 			.follows(distribution);
 	}
 

@@ -110,7 +110,7 @@ public final class CharSeq
 
 	@Override
 	public boolean contains(final Object object) {
-		return object instanceof Character && contains((Character)object);
+		return object instanceof Character c && contains(c);
 	}
 
 	/**

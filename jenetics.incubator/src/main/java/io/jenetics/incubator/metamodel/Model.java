@@ -49,7 +49,7 @@ public class Model {
 
 		this.fields = Lazy.of(() ->
 			Props.list(this.value)
-				.collect(toMap(PathValue::path, a -> a, (a, b) -> a, TreeMap::new))
+				.collect(toMap(PathValue::path, a -> a, (a, _) -> a, TreeMap::new))
 		);
 	}
 

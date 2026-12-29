@@ -42,7 +42,7 @@ import io.jenetics.util.Seq;
  *     // Number of the best individuals preserved for the next generation: elites
  *     3,
  *     // Selector used for selecting rest of population.
- *     new RouletteWheelSelector<>()
+ *     new RouletteWheelSelector<DoubleGene, Double>()
  * );
  * }
  *

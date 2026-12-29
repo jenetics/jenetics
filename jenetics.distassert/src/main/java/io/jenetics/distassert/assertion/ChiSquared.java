@@ -24,7 +24,10 @@ import io.jenetics.distassert.distribution.GammaDistribution;
 import io.jenetics.distassert.observation.Histogram;
 
 /**
- * Common interface for 𝜒<sup>2</sup> hypothesis tester.
+ * Common interface for 𝜒<sup>2</sup> hypothesis tester. Adjacent histogram
+ * buckets are merged until the expected count of every cell is at least five.
+ * The degrees of freedom are determined by the merged cells. An observation is
+ * rejected if there are less than two cells left, since it can't be tested.
  *
  * @see <a href="https://en.wikipedia.org/wiki/Chi-squared_test">
  *     Wikipedia: Chi-squared test</a>
@@ -37,8 +40,43 @@ public interface ChiSquared extends HypothesisTester {
 
 	@Override
 	default Result test(final Histogram observation, final Distribution hypothesis) {
-		final var maxChi2 = maxChiSquared(observation.degreesOfFreedom());
+		return test(observation, hypothesis, 0);
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * The degrees of freedom are reduced by the number of estimated parameters.
+	 *
+	 * @throws IllegalArgumentException if {@code estimatedParameters} is negative
+	 */
+	@Override
+	default Result test(
+		final Histogram observation,
+		final Distribution hypothesis,
+		final int estimatedParameters
+	) {
+		if (estimatedParameters < 0) {
+			throw new IllegalArgumentException(
+				"Number of estimated parameters must not be negative: %d."
+					.formatted(estimatedParameters)
+			);
+		}
+
 		final var chi2 = chiSquared(observation, hypothesis);
+		final var dof = degreesOfFreedom(observation, hypothesis) -
+			estimatedParameters;
+
+		if (dof < 1 && Double.isFinite(chi2)) {
+			return new Reject(
+				hypothesis, observation,
+				("Can't test %s: the %d samples are expected in too few " +
+				"histogram buckets. Use more samples or a finer partition.")
+					.formatted(hypothesis, observation.samples())
+			);
+		}
+
+		final var maxChi2 = maxChiSquared(Math.max(dof, 1));
 
 		if (chi2 > maxChi2) {
 			return new Reject(
@@ -85,6 +123,24 @@ public interface ChiSquared extends HypothesisTester {
 	 * @return the chi-squared value
 	 */
 	double chiSquared(final Histogram observation, final Distribution hypothesis);
+
+	/**
+	 * Return the degrees of freedom used for testing the {@code observation}
+	 * against the {@code hypothesis}. This is the number of cells minus one,
+	 * after merging the buckets with a small expected count.
+	 *
+	 * @since 9.2
+	 *
+	 * @param observation the observation to test
+	 * @param hypothesis the zero-hypothesis
+	 * @return the degrees of freedom
+	 */
+	default int degreesOfFreedom(
+		final Histogram observation,
+		final Distribution hypothesis
+	) {
+		return PooledCells.of(observation, hypothesis).degreesOfFreedom();
+	}
 
 	/**
 	 * Return the maximal allowed chi-squared value for the given degrees of

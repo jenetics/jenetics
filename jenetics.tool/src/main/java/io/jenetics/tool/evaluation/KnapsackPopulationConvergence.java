@@ -68,7 +68,7 @@ public class KnapsackPopulationConvergence {
 		final Args arguments = Args.of(args);
 
 		final Runner<Double, BitGene, Double> runner = Runner.of(
-			fitness -> KNAPSACK,
+			_ -> KNAPSACK,
 			Limits::byPopulationConvergence,
 			TRIAL_METER,
 			Writer.text().map(Object::toString),

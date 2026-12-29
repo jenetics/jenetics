@@ -92,8 +92,8 @@ public enum Optimize {
 	 * of <i>better</i> and <i>worse</i>.
 	 * <p>
 	 * {@snippet lang="java":
-	 * final Population<DoubleGene, Double> population = null; // @replace substring='null' replacement="..."
-	 * population.sort(Optimize.MINIMUM.<Double>descending());
+	 * final MSeq<Phenotype<DoubleGene, Double>> population = null; // @replace substring='null' replacement="..."
+	 * population.sort(Optimize.MINIMUM.descending());
 	 * }
 	 *
 	 * The code example above will populationSort the population according its
@@ -114,8 +114,8 @@ public enum Optimize {
 	 * of <i>better</i> and <i>worse</i>.
 	 * <p>
 	 * {@snippet lang="java":
-	 * final Population<DoubleGene, Double> population = null; // @replace substring='null' replacement="..."
-	 * population.sort(Optimize.MINIMUM.<Double>ascending());
+	 * final MSeq<Phenotype<DoubleGene, Double>> population = null; // @replace substring='null' replacement="..."
+	 * population.sort(Optimize.MINIMUM.ascending());
 	 * }
 	 *
 	 * The code example above will populationSort the population according its

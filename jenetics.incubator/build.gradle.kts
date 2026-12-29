@@ -138,6 +138,11 @@ jmh {
 
 tasks.javadoc {
 	val doclet = options as StandardJavadocDocletOptions
+
+	// The incubator is not a module, but links to modules. The links are correct,
+	// so there is no need for a warning.
+	doclet.addStringOption("-link-modularity-mismatch", "info")
+
 	doclet.linksOffline(
 		"https://jenetics.io/javadoc/jenetics",
 		"${project.rootDir}/buildSrc/resources/javadoc/jenetics.base"
@@ -155,7 +160,7 @@ tasks.javadoc {
 sourceSets {
 	main {
 		java {
-			srcDir("${buildDir}/generated/sources/openapi")
+			srcDir(layout.buildDirectory.dir("generated/sources/openapi"))
 		}
 	}
 }

@@ -19,17 +19,22 @@
  */
 package io.jenetics;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNoException;
 import static io.jenetics.TestUtils.newDoubleGenePopulation;
 
+import java.util.Random;
 import java.util.random.RandomGenerator;
 
 import org.testng.Assert;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
+import io.jenetics.distassert.distribution.DiscreteDistribution;
+import io.jenetics.stat.Sampler;
 import io.jenetics.util.ISeq;
 import io.jenetics.util.MSeq;
+import io.jenetics.util.Statistics;
 
 /**
  * @author <a href="mailto:feichtenschlager10@gmail.com">Paul Feichtenschlager</a>
@@ -41,6 +46,22 @@ public class ShuffleMutatorTest extends MutatorTester {
 		return new ShuffleMutator<>(p);
 	}
 
+	@Override
+	protected DiscreteDistribution
+	chromosomeAlterations(final int ngenes, final double p) {
+		// Chromosomes with one gene are not altered.
+		if (ngenes == 1) {
+			return DiscreteDistribution.of(1);
+		}
+
+		// Number of ranges [a, b), 0 <= a < b <= ngenes, with length k.
+		final var counts = new double[ngenes + 1];
+		for (int k = 1; k <= ngenes; ++k) {
+			counts[k] = ngenes + 1 - k;
+		}
+		return DiscreteDistribution.of(counts);
+	}
+
 	@Test
 	public void generator() {
 		final var random = RandomGenerator.getDefault();
@@ -48,6 +69,24 @@ public class ShuffleMutatorTest extends MutatorTester {
 			assertThatNoException().isThrownBy(() ->
 				ShuffleMutator.RangeRandom.UNIFORM.newRange(random, 100)
 			);
+		}
+	}
+
+	@Test
+	public void samplerRangeRandom() {
+		final var random = new Random(123);
+		final var ranges = ShuffleMutator.RangeRandom.of(Sampler.UNIFORM);
+
+		for (int length = 2; length <= 10; ++length) {
+			int min = length;
+			int max = 0;
+			for (int i = 0; i < 1_000; ++i) {
+				final var range = ranges.newRange(random, length);
+				min = Math.min(min, range.a());
+				max = Math.max(max, range.b());
+			}
+			assertThat(min).isEqualTo(0);
+			assertThat(max).isEqualTo(length);
 		}
 	}
 
@@ -75,7 +114,7 @@ public class ShuffleMutatorTest extends MutatorTester {
 	}
 
 	@Override
-	@Test(dataProvider = "alterProbabilityParameters", groups = {"statistics"})
+	@Test(dataProvider = "alterProbabilityParameters", groups = Statistics.GROUP)
 	public void alterProbability(
 		final Integer ngenes,
 		final Integer nchromosomes,

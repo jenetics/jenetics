@@ -27,12 +27,14 @@ import java.io.UncheckedIOException;
 import java.nio.CharBuffer;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Objects;
+import java.util.Spliterator;
+import java.util.Spliterators;
+import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.function.Supplier;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
 import io.jenetics.internal.util.Lifecycle.IOValue;
 
@@ -68,6 +70,22 @@ import io.jenetics.internal.util.Lifecycle.IOValue;
  * Another example is to parse double values, which are given as CSV string and
  * use this data for running a regression analysis.
  * {@snippet class="Snippets" region="DoublesParsingSnippets.parseDoubles"}
+ * <p>
+ * <b>RFC-4180 compatibility</b>
+ * <p>
+ * With the default separator, quote and line break, the created CSV conforms to
+ * <a href="https://tools.ietf.org/html/rfc4180">RFC-4180</a>, except that
+ * control characters, like tabs, and non-ASCII characters are also allowed. It
+ * is the responsibility of the caller to write rows with the same number of
+ * columns. Reading is more lenient than the RFC:
+ * <ul>
+ *     <li>Besides {@code CRLF}, single {@code CR} and {@code LF} characters are
+ *     also treated as line breaks.</li>
+ *     <li>Empty lines are skipped, and are not treated as records with one empty
+ *     column. When writing, such records are created as quoted, empty columns
+ *     ({@code ""}), which preserves them when they are read again.</li>
+ *     <li>The rows may have a different number of columns.</li>
+ * </ul>
  *
  * @see <a href="https://tools.ietf.org/html/rfc4180">RFC-4180</a>
  *
@@ -193,7 +211,7 @@ public final class CsvSupport {
 		 * Indicating that <em>all</em> columns should be part of the split
 		 * result.
 		 */
-		public static final ColumnIndexes ALL = new ColumnIndexes();
+		public static final ColumnIndexes ALL = new ColumnIndexes(new int[0]);
 
 		/**
 		 * Create a new column indexes object.
@@ -282,8 +300,10 @@ public final class CsvSupport {
 	 * @throws NullPointerException if the given {@code reader} is {@code null}
 	 */
 	public static Stream<String[]> rows(final Readable reader) {
-		final var splitter = new LineSplitter();
-		return lines(reader).map(splitter::split);
+		// The line splitter is not thread-safe, but the returned stream might be
+		// processed in parallel.
+		final var splitter = ThreadLocal.withInitial(LineSplitter::new);
+		return lines(reader).map(line -> splitter.get().split(line));
 	}
 
 	/**
@@ -528,7 +548,8 @@ public final class CsvSupport {
 	 * @apiNote
 	 * This reader obeys <em>escaped</em> line breaks according
 	 * <a href="https://tools.ietf.org/html/rfc4180">RFC-4180</a>. It is
-	 * thread-safe and can be shared between different reading threads.
+	 * thread-safe and can be shared between different reading threads. Empty
+	 * lines are skipped.
 	 *
 	 * @version 8.1
 	 * @since 8.1
@@ -592,17 +613,32 @@ public final class CsvSupport {
 				final var source = new CharCursor(rdr);
 				final var line = new CharAppender();
 
-				final Supplier<String> nextLine = () -> {
-					line.reset();
-					try {
-						return nextLine(source, line) ? line.toString() : null;
-					} catch (IOException e) {
-						throw new UncheckedIOException(e);
+				// The source is only accessed by the 'tryAdvance' method, which
+				// is never called concurrently. The 'trySplit' method of the
+				// base class also uses it for creating the line batches.
+				final var lines = new Spliterators.AbstractSpliterator<String>(
+					Long.MAX_VALUE,
+					Spliterator.ORDERED | Spliterator.NONNULL
+				) {
+					@Override
+					public boolean tryAdvance(final Consumer<? super String> action) {
+						requireNonNull(action);
+
+						line.reset();
+						try {
+							if (!nextLine(source, line)) {
+								return false;
+							}
+						} catch (IOException e) {
+							throw new UncheckedIOException(e);
+						}
+
+						action.accept(line.toString());
+						return true;
 					}
 				};
 
-				return Stream.generate(nextLine)
-					.takeWhile(Objects::nonNull);
+				return StreamSupport.stream(lines, false);
 			});
 
 			return result.get().onClose(() ->
@@ -682,8 +718,9 @@ public final class CsvSupport {
 	 * {@snippet class="Snippets" region="LineSplitterSnippets.projectingSplit"}
 	 *
 	 * @implNote
-	 * The split {@code String[]} array will contain {@code null} value instead
-	 * of empty strings.
+	 * Empty columns are returned as empty strings. The split {@code String[]}
+	 * array will only contain {@code null} values for <em>projected</em> columns,
+	 * which don't exist in the split line.
 	 *
 	 * @apiNote
 	 * A line splitter ist <b>not</b> thread-safe and can't be shared between
@@ -785,8 +822,9 @@ public final class CsvSupport {
 		 * Splitting the given CSV {@code line} into its columns.
 		 *
 		 * @implNote
-		 * The split {@code String[]} array will never contain {@code null} values.
-		 * Empty columns will be returned as empty strings.
+		 * Empty columns are returned as empty strings. The split {@code String[]}
+		 * array will only contain {@code null} values for <em>projected</em>
+		 * columns, which don't exist in the given {@code line}.
 		 *
 		 * @param line the CSV line to split
 		 * @return the split CSV columns
@@ -1201,12 +1239,20 @@ public final class CsvSupport {
 		private String join0(final Iterable<?> cols) {
 			final var row = new StringBuilder();
 			final var it = cols.iterator();
+			int count = 0;
 			while (it.hasNext()) {
 				final var column = it.next();
+				++count;
 				row.append(param.escape(column));
 				if (it.hasNext()) {
 					row.append(param.separator);
 				}
+			}
+
+			// A single empty column must be quoted. Otherwise, it can't be
+			// distinguished from an empty line, which is skipped when reading.
+			if (count == 1 && row.isEmpty() && param.quote != Quote.ZERO.value) {
+				row.append(param.quote).append(param.quote);
 			}
 
 			return row.toString();

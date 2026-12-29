@@ -234,8 +234,8 @@ public class StructureView {
 				getInvocationHandler(proxy) instanceof StructureComponentHandler(
 					var s,
 					var ts,
-					var ignored,
-					var ignoredComponents
+					_,
+					_
 				) &&
 				types.equals(ts) &&
 				store.equals(s);

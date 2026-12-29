@@ -34,7 +34,7 @@
  *         elements of S.</li>
  * </ul>
  *
- * <h1>Architecture</h1>
+ * <h2>Architecture</h2>
  *
  * The static definition of the {@link Fsm} is separated from the actual
  * execution. Executing an FSM is essentially means the transformation of a
@@ -47,7 +47,11 @@
  * where the {@link Stepper} maintains an internal state, which is updated after
  * every event.
  *
- * <h2>Defining an FSM</h2>
+ * <blockquote><strong>Note:</strong> The main design principle of the package is
+ * the separation of the FSN <strong>definition</strong> from its
+ * <strong>execution</strong>.</blockquote>
+ *
+ * <h3>Defining an FSM</h3>
  *
  * The {@link Fsm} record implements the FSM quintuple. Since the {@link Fsm} is
  * immutable, it can be shared between threads and can be used for arbitrary
@@ -82,14 +86,18 @@
  * );
  * }
  *
- * <h2>Execution</h2>
+ * <blockquote><strong>Note:</strong> The {@link Fsm} implements the static
+ * definition of the state machine.</blockquote>
+ *
+ * <h3>Execution</h3>
  *
  * A {@link Stepper} executes the state machine and holds the current state.
  * Calling {@link Stepper#next(Fsm.Signal)} applies one signal and returns the
  * performed {@link Fsm.Transition}, if a transition is defined. Undefined
- * transitions are ignored by returning an empty {@link java.util.Optional};
- * unknown signals and signals after reaching a final state are rejected with an
- * {@link java.lang.IllegalArgumentException}.
+ * transitions are ignored by returning an empty {@link java.util.Optional}.
+ * Unknown signals are rejected with an
+ * {@link java.lang.IllegalArgumentException}; signals after reaching a final
+ * state are rejected with an {@link java.lang.IllegalStateException}.
  * <p>
  * {@link SymbolStepper} accepts plain {@link Fsm.Symbol symbols}. Use it when
  * the signal alone is enough to decide the transition.
@@ -116,7 +124,10 @@
  *     .ifPresent(transition -> handle(transition));
  * }
  *
- * <h2>Streams and Reactive Use</h2>
+ * <blockquote><strong>Note:</strong> The {@link Stepper} is the low level
+ * building block of the FSM execution.</blockquote>
+ *
+ * <h3>Streams and Reactive Use</h3>
  *
  * For stream processing, {@link Fsm#transitions(java.util.function.Supplier)}
  * returns a gatherer that enriches a signal stream with the matching
@@ -129,9 +140,13 @@
  *     .forEach(transition -> handle(transition));
  * }
  *
+ * <blockquote><strong>Note:</strong> The {@link Fsm#transitions(java.util.function.Supplier)}
+ * is used for converting <em>signals</em> into <em>transitions</em>.</blockquote>
+ *
  * The same execution model can be used with the {@link java.util.concurrent.Flow}
  * API. {@link SignalPublisher} accepts input signals, publishes resulting
- * transitions and closes when the stepper reaches a final state.
+ * transitions, if the submitted signal triggers one, and closes when the
+ * stepper reaches a final state.
  * {@link SignalSubscriber} is a small subscriber adapter which requests one
  * transition at a time and forwards transitions to a {@link java.util.function.Consumer}.
  * {@snippet lang=java:
@@ -146,18 +161,25 @@
  * }
  * }
  *
- * <h2>Observing Transitions</h2>
+ * <blockquote><strong>Note:</strong> The {@link SignalPublisher} lets you execute
+ * the FSM in a <em>reactive</em> manner.</blockquote>
+ *
+ * <h3>Observing Transitions</h3>
  *
  * {@link OberservableStepper} wraps an existing stepper and notifies registered
- * listeners whenever the wrapped stepper performs a transition. It is useful
- * when state transitions should trigger actions without mixing those actions
- * into the FSM definition.
+ * listeners whenever the wrapped stepper performs a transition. It can also
+ * notify a callback before a signal is applied to the wrapped stepper. It is
+ * useful when state transitions should trigger actions without mixing those
+ * actions into the FSM definition.
  * {@snippet lang=java:
  * final var stepper = new OberservableStepper<>(new SymbolStepper<>(FSM));
  *
  * stepper.register(transition -> handle(transition));
  * stepper.next(BEGIN);
  * }
+ *
+ * <blockquote><strong>Note:</strong> The {@link OberservableStepper} pushes
+ * converted transitions to registered listeners.</blockquote>
  *
  * @apiNote
  * This package does not prescribe how user actions are executed for a

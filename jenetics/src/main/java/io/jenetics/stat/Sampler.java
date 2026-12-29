@@ -32,7 +32,7 @@ import io.jenetics.util.IntRange;
  * {@snippet lang="java":
  * final var random = RandomGenerator.getDefault();
  * final var range = new DoubleRange(0, 1);
- * final var sampler = Sampler.linear(0.1);
+ * final var sampler = Samplers.linear(0.1);
  * // Create a new sample point which obeys the given distribution.
  * // The random generator is responsible for the base randomness.
  * final double value = sampler.sample(random, range);
@@ -76,7 +76,9 @@ public interface Sampler {
 	 * @return a new sample point between {@code [min, max)}
 	 */
 	default int sample(RandomGenerator random, IntRange range) {
-		return (int)sample(random, new DoubleRange(range.min(), range.max()));
+		return (int)Math.floor(
+			sample(random, new DoubleRange(range.min(), range.max()))
+		);
 	}
 
 }

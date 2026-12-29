@@ -367,7 +367,7 @@ public final class FormulaParser<T> {
 	 *         parsed
 	 */
 	public TreeNode<T> parse(final Supplier<? extends T> tokens) {
-		return parse(tokens, (token, type) -> token);
+		return parse(tokens, (token, _) -> token);
 	}
 
 	/**
@@ -399,7 +399,7 @@ public final class FormulaParser<T> {
 	 *         parsed
 	 */
 	public TreeNode<T> parse(final Iterable<? extends T> tokens) {
-		return parse(tokens, (token, type) -> token);
+		return parse(tokens, (token, _) -> token);
 	}
 
 	/**
@@ -535,13 +535,13 @@ public final class FormulaParser<T> {
 	 */
 	public static final class Builder<T> {
 
-		private Predicate<? super T> _lparen = token -> false;
-		private Predicate<? super T> _rparen = token -> false;
-		private Predicate<? super T> _separator = token -> false;
+		private Predicate<? super T> _lparen = _ -> false;
+		private Predicate<? super T> _rparen = _ -> false;
+		private Predicate<? super T> _separator = _ -> false;
 		private List<? extends Predicate<? super T>> _bops = List.of();
-		private Predicate<? super T> _uops = token -> false;
-		private Predicate<? super T> _identifiers = token -> false;
-		private Predicate<? super T> _functions = token -> false;
+		private Predicate<? super T> _uops = _ -> false;
+		private Predicate<? super T> _identifiers = _ -> false;
+		private Predicate<? super T> _functions = _ -> false;
 
 
 		private Builder() {

@@ -35,12 +35,12 @@ final class ReflectSnippets {
 			record Author(String forename, String surname) { }
 
 			final var type = switch (ModelType.of(Author.class)) {
-				case ElementType t -> "ElementType";
-				case RecordType t -> "RecordType";
-				case BeanType t -> "BeanType";
-				case OptionalType t -> "OptionalType";
-				case ArrayType t -> "ArrayType";
-				case ListType t -> "ListType";
+				case ElementType _ -> "ElementType";
+				case RecordType _ -> "RecordType";
+				case BeanType _ -> "BeanType";
+				case OptionalType _ -> "OptionalType";
+				case ArrayType _ -> "ArrayType";
+				case ListType _ -> "ListType";
 				default -> null; // TODO: implement
 			};
 

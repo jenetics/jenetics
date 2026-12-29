@@ -104,7 +104,7 @@ public class Args {
 		Optional<T> value = Optional.empty();
 		try {
 			value = Optional.of(parser.apply(string));
-		} catch (Exception ignore) {
+		} catch (Exception _) {
 		}
 
 		return value;

@@ -73,7 +73,7 @@ public class RegressionExample {
 			)
 			.map(s -> {
 				lengths
-					.computeIfAbsent(s.size(), key -> new AtomicInteger())
+					.computeIfAbsent(s.size(), _ -> new AtomicInteger())
 					.incrementAndGet();
 				return s;
 			})

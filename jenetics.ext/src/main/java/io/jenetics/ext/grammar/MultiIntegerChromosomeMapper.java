@@ -43,14 +43,14 @@ import io.jenetics.ext.grammar.Cfg.Rule;
  * every rule. The length of the chromosome is defined as a function of the
  * encoded rules. This means that the following CFG,
  *
- * <pre>{@code
+ * {@snippet lang="text":
  *                       (0)            (1)
  * (0) <expr> ::= (<expr><op><expr>) | <var>
  *               (0) (1) (2) (3)
  * (1) <op>   ::= + | - | * | /
  *               (0) (1) (2) (3) (4)
  * (2) <var>  ::= x | 1 | 2 | 3 | 4
- * }</pre>
+ * }
  *
  * will be represented by the following {@link Genotype}
  * {@snippet lang="java":
@@ -66,7 +66,7 @@ import io.jenetics.ext.grammar.Cfg.Rule;
  *
  * {@snippet lang="java":
  * final Cfg<String> cfg = Bnf.parse(null); // @replace substring='null' replacement="..."
- * final Codec<List<Terminal<String>>, IntegerGene> codec = new Mapper<>(
+ * final Codec<List<Terminal<String>>, IntegerGene> codec = new MultiIntegerChromosomeMapper<>(
  *     cfg,
  *     // The chromosome length is 10 times the
  *     // number of rule alternatives.

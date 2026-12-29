@@ -169,7 +169,7 @@ final class EvolvingImagesWorker {
 			final MinMax<EvolutionResult<PolygonGene, Double>> best = MinMax.of();
 
 			_engine.stream()
-				.limit(result -> !Thread.currentThread().isInterrupted())
+				.limit(_ -> !Thread.currentThread().isInterrupted())
 				.peek(best)
 				.forEach(r -> {
 					waiting();
@@ -188,7 +188,7 @@ final class EvolvingImagesWorker {
 			while (_paused) {
 				try {
 					_pauseCondition.await();
-				} catch (InterruptedException e) {
+				} catch (InterruptedException _) {
 					Thread.currentThread().interrupt();
 				}
 			}
@@ -207,7 +207,7 @@ final class EvolvingImagesWorker {
 			thread.interrupt();
 			try {
 				thread.join();
-			} catch (InterruptedException e) {
+			} catch (InterruptedException _) {
 				Thread.currentThread().interrupt();
 			} finally {
 				_thread = null;

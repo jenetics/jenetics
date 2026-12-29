@@ -67,7 +67,7 @@ public final class ScriptFunction {
 			} else {
 				return _engine.eval(_script, bnd);
 			}
-		} catch (ScriptException e) {
+		} catch (ScriptException _) {
 			return null;
 		}
 	}

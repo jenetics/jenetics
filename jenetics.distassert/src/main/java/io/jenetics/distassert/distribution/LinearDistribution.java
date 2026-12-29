@@ -142,7 +142,9 @@ public final class LinearDistribution implements Distribution {
 			} else if (x > x2) {
 				result = 1.0;
 			} else {
-				result = k *x*x/2.0 + d *x;
+				// Integral of the PDF from x1 to x.
+				final double dx = x - x1;
+				result = dx*(y1 + k*dx/2.0);
 			}
 
 			return result;

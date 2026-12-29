@@ -131,6 +131,22 @@ public class HistogramPartitionTest {
 	}
 
 	@Test
+	public void indexOfInfinity() {
+		final double inf = Double.POSITIVE_INFINITY;
+
+		for (int parts = 1; parts < 5; ++parts) {
+			var partition = Partition.of(new Interval(0, 10), parts);
+			assertThat(partition.indexOf(-inf)).isEqualTo(-1);
+			assertThat(partition.indexOf(inf)).isEqualTo(parts);
+		}
+
+		assertThat(new Partition(new Interval(-inf, inf)).indexOf(-inf)).isEqualTo(0);
+		assertThat(new Partition(new Interval(-inf, inf)).indexOf(inf)).isEqualTo(0);
+		assertThat(new Partition(new Interval(-inf, inf), 0).indexOf(-inf)).isEqualTo(0);
+		assertThat(new Partition(new Interval(-inf, inf), 0).indexOf(inf)).isEqualTo(1);
+	}
+
+	@Test
 	public void ofEqualIntervals() {
 		var partition = Partition.of(new Interval(0, 10), 10);
 		assertThat(partition).hasSize(10);

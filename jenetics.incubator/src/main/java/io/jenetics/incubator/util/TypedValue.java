@@ -39,7 +39,7 @@ import org.jspecify.annotations.Nullable;
  * {@link TypedValue} interface makes the intent for such wrapper/box types
  * clear and simplifies the value transformation and the {@code null}-handling.
  *
- * <h1>Description</h1>
+ * <h2>Description</h2>
  * When designing an API, using <em>raw</em> value types is often not good
  * enough. A value alone is most of the time ambiguous, because of the missing
  * semantic. E.g. a {@link String} can represent a username or a customer id.
@@ -48,11 +48,11 @@ import org.jspecify.annotations.Nullable;
  * {@snippet lang=java:
  * record User(String value) implements TypedValue<String, User> {}
  * // or
- * record CustomerId(String value) implements TypedValue<String, CostumerId> {}
+ * record CustomerId(String value) implements TypedValue<String, CustomerId> {}
  * }
  * The {@link TypedValue} interface makes the purpose of the wrapper record clear.
  *
- * <h2>Instance creation</h2>
+ * <h3>Instance creation</h3>
  * To general contract of {@link TypedValue} boxes is, that the {@link #value()}
  * itself is never {@code null}. If {@code null}-values are needed, the box itself
  * will be {@code null}. The drawback of this approach is, that the <em>boxing</em>
@@ -74,7 +74,7 @@ import org.jspecify.annotations.Nullable;
  * String value = null; // @replace substring='null' replacement="..."
  * User user = box(value, User::new);
  * // or
- * User user = box(value, User.class);
+ * user = box(value, User.class);
  * }
  * <p><b>Null-safe unboxing</b></p>
  * {@snippet lang=java:
@@ -82,11 +82,11 @@ import org.jspecify.annotations.Nullable;
  * String value = unbox(user);
  * }
  *
- * <h2>Value transformation</h2>
+ * <h3>Value transformation</h3>
  * Existing boxed values can easily be changed with the {@link #with(Function)}
  * method, if the box isn't {@code null}.
  * {@snippet lang=java:
- * Millis ms = new Millis(1000L)
+ * Millis ms = new Millis(1000L);
  * ms = ms.with(v -> v*10);
  * }
  * If the box might be {@code null}, the box value can be changed with the
@@ -102,7 +102,7 @@ import org.jspecify.annotations.Nullable;
  * Millis ms = flatMap(offset, o -> map(timeout, t -> t + o));
  * }
  *
- * <h2>Combining values</h2>
+ * <h3>Combining values</h3>
  * The {@link #map(Record, Function)}, {@link #mapValue(Record, Function)} and
  * {@link #flatMap(Record, Function)} functions can be used for safely combining
  * several, possible {@code null}, typed values.
@@ -126,7 +126,7 @@ import org.jspecify.annotations.Nullable;
  *     );
  * }
  *
- * <h2>Default values</h2>
+ * <h3>Default values</h3>
  * <p><b>Returning a default value for a possible null box</b></p>
  * {@snippet lang=java:
  * User user = null; // @replace substring='null' replacement="..."

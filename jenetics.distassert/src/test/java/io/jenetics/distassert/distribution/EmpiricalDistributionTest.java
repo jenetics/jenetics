@@ -28,6 +28,7 @@ import org.apache.commons.numbers.core.Sum;
 import org.assertj.core.data.Offset;
 import org.testng.annotations.Test;
 
+import io.jenetics.distassert.observation.Histogram.Partition;
 import io.jenetics.distassert.observation.Interval;
 
 /**
@@ -51,11 +52,26 @@ public class EmpiricalDistributionTest {
 			interval, frequencies
 		);
 
+		final var width = interval.size()/frequencies.length;
 		final var pdf = distribution.pdf();
 		for (var arg : arguments) {
 			assertThat(pdf.apply(arg))
-				.isCloseTo(Math.sin(arg)/sum, Offset.offset(0.00001));
+				.isCloseTo(Math.sin(arg)/(sum*width), Offset.offset(0.00001));
 		}
+	}
+
+	@Test
+	public void pdfIsDensity() {
+		// Buckets with different widths: [0, 1), [1, 4) and [4, 10).
+		final var partition = new Partition(new Interval(0, 10), 1, 4);
+		final var distribution = EmpiricalDistribution.of(partition, 2L, 3L, 5L);
+		final var pdf = distribution.pdf();
+
+		assertThat(pdf.apply(-1)).isEqualTo(0.0);
+		assertThat(pdf.apply(0.5)).isCloseTo(0.2, Offset.offset(1.0e-12));
+		assertThat(pdf.apply(2)).isCloseTo(0.1, Offset.offset(1.0e-12));
+		assertThat(pdf.apply(5)).isCloseTo(0.5/6, Offset.offset(1.0e-12));
+		assertThat(pdf.apply(10)).isEqualTo(0.0);
 	}
 
 	@Test

@@ -29,7 +29,7 @@ import javax.xml.stream.XMLStreamWriter;
 /**
  * XML writer interface, used for writing objects in XML format. The following
  * XML will show the marshaled representation of an {@code IntegerChromosome}.
- * <pre> {@code
+ * {@snippet lang="xml":
  * <int-chromosome length="3">
  *     <min>-2147483648</min>
  *     <max>2147483647</max>
@@ -39,18 +39,18 @@ import javax.xml.stream.XMLStreamWriter;
  *         <allele>-88668137</allele>
  *     </alleles>
  * </int-chromosome>
- * } </pre>
+ * }
  *
  * The XML has been written by the following {@code Writer} definition.
  * {@snippet lang="java":
  * final Writer<IntegerChromosome> writer =
  *     elem("int-chromosome",
  *         attr("length").map(ch -> ch.length()),
- *         elem("min", Writer.<Integer>text().map(ch -> ch.getMin())),
- *         elem("max", Writer.<Integer>text().map(ch -> ch.getMax())),
+ *         elem("min", Writer.<Integer>text().map(ch -> ch.min())),
+ *         elem("max", Writer.<Integer>text().map(ch -> ch.max())),
  *         elem("alleles",
  *             elems("allele",  Writer.<Integer>text())
- *                 .map(ch -> ISeq.of(ch).map(g -> g.getAllele()))
+ *                 .map(ch -> ISeq.of(ch).map(g -> g.allele()))
  *         )
  *     );
  * }
@@ -59,7 +59,7 @@ import javax.xml.stream.XMLStreamWriter;
  * {@snippet lang="java":
  * final IntegerChromosome ch = IntegerChromosome.of(MIN_VALUE, MAX_VALUE, 3);
  * try (AutoCloseableXMLStreamWriter xml = XML.writer(out, indent)) {
- *     write(ch, xml);
+ *     writer.write(xml, ch);
  * }
  * }
  *
@@ -155,7 +155,7 @@ public interface Writer<T> {
 		final String name,
 		final Object value
 	) {
-		return attr(name).map(data -> value);
+		return attr(name).map(_ -> value);
 	}
 
 
@@ -264,9 +264,9 @@ public interface Writer<T> {
 	 * Adds an XML prolog element written by the given {@code writer}. The default
 	 * values for encoding and version are set to "UTF-8" and "1.0", respectively.
 	 *
-	 * <pre> {@code
+	 * {@snippet lang="xml":
 	 * <?xml version="1.0" encoding="UTF-8"?>
-	 * } </pre>
+	 * }
 	 *
 	 * @param writer the root element writer
 	 * @param <T> the writer data type

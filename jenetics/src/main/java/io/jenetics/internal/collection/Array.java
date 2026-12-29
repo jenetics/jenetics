@@ -239,10 +239,10 @@ public final class Array<T> implements BaseMSeq<T>, Serializable {
 
 	private static int size(final Iterable<?> values) {
 		int size = 0;
-		if (values instanceof Collection) {
-			size = ((Collection<?>)values).size();
+		if (values instanceof Collection<?> collection) {
+			size = collection.size();
 		} else {
-			for (Object value : values) {
+			for (Object _ : values) {
 				++size;
 			}
 		}

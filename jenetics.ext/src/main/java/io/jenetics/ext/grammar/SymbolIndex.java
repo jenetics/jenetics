@@ -59,7 +59,7 @@ public interface SymbolIndex {
 	 */
 	static SymbolIndex of(final RandomGenerator random) {
 		requireNonNull(random);
-		return (rule, bound) -> random.nextInt(bound);
+		return (_, bound) -> random.nextInt(bound);
 	}
 
 }

@@ -36,7 +36,7 @@ import io.jenetics.util.Factory;
 import io.jenetics.util.ISeq;
 import io.jenetics.util.MSeq;
 import io.jenetics.util.RandomRegistry;
-import io.jenetics.util.StableRandomExecutor;
+import io.jenetics.util.Statistics;
 import io.jenetics.util.TestData;
 
 /**
@@ -76,16 +76,16 @@ public class TruncationSelectorTest
 		}
 	}
 
-	@Test(dataProvider = "expectedDistribution")
+	@Test(dataProvider = "expectedDistribution", groups = Statistics.GROUP)
 	public void selectDistribution(final Named<double[]> expected, final Optimize opt) {
 		final var observation = Observer
-			.using(new StableRandomExecutor(123456))
+			.using(Statistics.executor(123456))
 			.observe(
-				SelectorTester.sampler(
+				SelectorTester.independentSampler(
 					new TruncationSelector<>(),
 					opt,
 					POPULATION_COUNT,
-					50
+					2_000
 				)
 			);
 
@@ -94,7 +94,9 @@ public class TruncationSelectorTest
 			expected.value
 		);
 
-		assertThat(observation).follows(distribution);
+		assertThat(observation)
+			.usingHypothesisTester(Statistics.tester(0.05))
+			.follows(distribution);
 	}
 
 	@DataProvider(name = "expectedDistribution")

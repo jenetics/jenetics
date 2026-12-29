@@ -87,8 +87,8 @@ public final class RectFill
 		return Codec.of(
 			Genotype.of(AnyChromosome.of(
 				() -> Rect.newInstance(_outer),
-				a -> true,
-				a -> true,
+				_ -> true,
+				_ -> true,
 				MAX_RECT_COUNT
 			)),
 			gt -> gt.chromosome().stream()
@@ -102,7 +102,7 @@ public final class RectFill
 		final RectFill problem = new RectFill(new Rect(0, 100, 0, 100));
 
 		final Engine<AnyGene<Rect>, Double> engine = Engine.builder(problem)
-			.constraint(RetryConstraint.of(pt -> true))
+			.constraint(RetryConstraint.of(_ -> true))
 			.offspringSelector(new RouletteWheelSelector<>())
 			.alterers(
 				new SwapMutator<>(),

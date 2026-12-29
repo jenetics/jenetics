@@ -54,4 +54,32 @@ public class LinearDistributionTest {
 		}
 	}
 
+	@Test
+	public void cdfShiftedDomain() {
+		final var dist = new LinearDistribution(new Interval(1, 3), 0);
+		final var cdf = dist.cdf();
+
+		Assert.assertEquals(cdf.apply(0), 0.0, 1.0e-12);
+		Assert.assertEquals(cdf.apply(1), 0.0, 1.0e-12);
+		Assert.assertEquals(cdf.apply(2), 0.25, 1.0e-12);
+		Assert.assertEquals(cdf.apply(3), 1.0, 1.0e-12);
+		Assert.assertEquals(cdf.apply(4), 1.0, 1.0e-12);
+		Assert.assertEquals(cdf.probability(new Interval(0, 2)), 0.25, 1.0e-12);
+		Assert.assertEquals(dist.icdf().apply(0.25), 2.0, 1.0e-9);
+	}
+
+	@Test
+	public void cdfTruncatedDomain() {
+		// The PDF reaches zero at x2 = 2, before the end of the domain.
+		final var dist = new LinearDistribution(new Interval(1, 3), 2);
+		final var cdf = dist.cdf();
+
+		Assert.assertEquals(dist.x2(), 2.0, 1.0e-12);
+		Assert.assertEquals(cdf.apply(1), 0.0, 1.0e-12);
+		Assert.assertEquals(cdf.apply(2), 1.0, 1.0e-12);
+		Assert.assertEquals(
+			cdf.probability(new Interval(1.5, 2.5)), 0.25, 1.0e-12
+		);
+	}
+
 }

@@ -400,7 +400,7 @@ public interface Tree<V, T extends Tree<V, T>> extends Self<T>, Iterable<T> {
 	 * {@snippet lang="java":
 	 * final Tree<Integer, ?> tree = null; // @replace substring='null' replacement="..."
 	 * final Tree.Path path = tree.path();
-	 * assert tree == tree.getRoot()
+	 * assert tree == tree.root()
 	 *     .childAtPath(path)
 	 *     .orElse(null);
 	 * }
@@ -922,9 +922,9 @@ public interface Tree<V, T extends Tree<V, T>> extends Self<T>, Iterable<T> {
 	 * root node of {@code this} node.
 	 * {@snippet lang="java":
 	 * final Tree<?, ?> node = null; // @replace substring='null' replacement="..."
-	 * final Tree<?, ?> root = node.getRoot();
-	 * final int[] path = node.childPath();
-	 * assert node == root.childAtPath(path);
+	 * final Tree<?, ?> root = node.root();
+	 * final Tree.Path path = node.childPath();
+	 * assert node == root.childAtPath(path).orElse(null);
 	 * }
 	 *
 	 * @since 4.4

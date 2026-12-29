@@ -35,7 +35,7 @@ import io.jenetics.distassert.observation.Observer;
 import io.jenetics.internal.util.Named;
 import io.jenetics.util.Factory;
 import io.jenetics.util.RandomRegistry;
-import io.jenetics.util.StableRandomExecutor;
+import io.jenetics.util.Statistics;
 import io.jenetics.util.TestData;
 
 /**
@@ -60,7 +60,7 @@ public class LinearRankSelectorTest
 		return new LinearRankSelector<>(0.0);
 	}
 
-	@Test(dataProvider = "expectedDistribution")
+	@Test(dataProvider = "expectedDistribution", groups = Statistics.GROUP)
 	public void selectDistribution(
 		final Double nminus,
 		final Named<double[]> expected,
@@ -68,13 +68,13 @@ public class LinearRankSelectorTest
 	) {
 		final var seed = 14;
 		final var observation = Observer
-			.using(new StableRandomExecutor(seed))
+			.using(Statistics.executor(seed))
 			.observe(
-				SelectorTester.sampler(
+				SelectorTester.independentSampler(
 					new LinearRankSelector<>(nminus),
 					opt,
 					POPULATION_COUNT,
-					50
+					2_000
 				)
 			);
 
@@ -83,7 +83,10 @@ public class LinearRankSelectorTest
 			expected.value
 		);
 
-		assertThat(observation).follows(distribution);
+		// The small p-value accounts for the number of tested distributions.
+		assertThat(observation)
+			.usingHypothesisTester(Statistics.tester(0.001))
+			.follows(distribution);
 	}
 
 	@DataProvider(name = "expectedDistribution")

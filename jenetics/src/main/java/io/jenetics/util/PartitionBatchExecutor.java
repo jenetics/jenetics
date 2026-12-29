@@ -110,18 +110,18 @@ final class PartitionBatchExecutor implements BatchExecutor {
 	 *
 	 * This example shows how this can be used in a concurrent environment:
 	 * {@snippet lang="java":
-	 * try (final Concurrency c = Concurrency.start()) {
-	 *      final int[] parts = arrays.partition(population.size(), _maxThreads);
+	 * try (var executor = Executors.newFixedThreadPool(maxThreads)) {
+	 *     final int[] parts = partition(tasks.size(), maxThreads);
 	 *
-	 *      for (int i = 0; i < parts.length - 1; ++i) {
-	 *          final int part = i;
-	 *          c.execute((Runnable)() -> {
-	 *              for (int j = parts[part + 1]; --j <= parts[part]; ) {
-	 *                  population.get(j).evaluate();
-	 *              }
-	 *          });
-	 *      }
-	 *  }
+	 *     for (int i = 0; i < parts.length - 1; ++i) {
+	 *         final int part = i;
+	 *         executor.execute(() -> {
+	 *             for (int j = parts[part]; j < parts[part + 1]; ++j) {
+	 *                 tasks.get(j).run();
+	 *             }
+	 *         });
+	 *     }
+	 * }
 	 * }
 	 *
 	 * @param size the size of the array to partition.

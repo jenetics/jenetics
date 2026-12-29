@@ -19,6 +19,7 @@
  */
 package io.jenetics.util;
 
+import static io.jenetics.distassert.assertion.Assertions.assertThat;
 import static io.jenetics.internal.math.Randoms.indexes;
 
 import java.util.PrimitiveIterator.OfInt;
@@ -29,11 +30,11 @@ import org.testng.Assert;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
-import io.jenetics.distassert.observation.Histogram;
-import io.jenetics.distassert.observation.Interval;
+import io.jenetics.distassert.distribution.DiscreteDistribution;
+import io.jenetics.distassert.observation.Observer;
+import io.jenetics.distassert.observation.Sample;
 import io.jenetics.internal.math.Probabilities;
 import io.jenetics.internal.util.IntRef;
-import io.jenetics.stat.LongMomentStatistics;
 
 /**
  * @author <a href="mailto:franz.wilhelmstoetter@gmail.com">Franz Wilhelmstötter</a>
@@ -81,34 +82,24 @@ public class RandomIndexStreamTest {
 		}
 	}
 
-	@Test(dataProvider = "probabilities")
+	@Test(dataProvider = "probabilities", groups = Statistics.GROUP)
 	public void distribution(final Integer n, final Double p) {
-		final double mean = n*p;
-		final double var = n*p*(1 - p);
+		// Every index is selected with probability p.
+		final var distribution = DiscreteDistribution.binomial(n, p);
 
-		final var random = new Random();
-		final var domain = new LongRange(0L, n.longValue());
+		final var observation = Observer
+			.using(Statistics.executor(123456789))
+			.observe(
+				Sample.repeat(2500, samples ->
+					samples.accept(k(n, p, RandomRegistry.random()))
+				),
+				distribution.partition()
+			);
 
-		final var histogram = Histogram.Builder.of(new Interval(domain.min(), domain.max()), 10);
-		final LongMomentStatistics variance = new LongMomentStatistics();
-		for (int i = 0; i < 2500; ++i) {
-			final long k = k(n, p, random);
-
-			histogram.accept(k);
-			variance.accept(k);
-		}
-
-		// Normal distribution as approximation for binomial distribution.
-		// TODO: Implement test
-		//assertDistribution(histogram, new NormalDistribution<>(domain, mean, var));
-	}
-
-	double var(final double p, final long N) {
-		return N*p*(1.0 - p);
-	}
-
-	double mean(final double p, final long N) {
-		return N*p;
+		// The small p-value accounts for the number of tested parameters.
+		assertThat(observation)
+			.usingHypothesisTester(Statistics.tester(0.001))
+			.follows(distribution);
 	}
 
 	long k(final int n, final double p, final RandomGenerator random) {

@@ -132,11 +132,11 @@ public final class Codecs {
 	 * The following example shows a codec which creates and verifies
 	 * {@code BigInteger} objects.
 	 * {@snippet lang="java":
-	 * final Codec<BigInteger, AnyGene<BigInteger>> codec = Codecs.of(
+	 * final Codec<BigInteger, AnyGene<BigInteger>> codec = Codecs.ofScalar(
 	 *     // Create new random 'BigInteger' object.
 	 *     () -> {
 	 *         final byte[] data = new byte[100];
-	 *         RandomRegistry.getRandom().nextBytes(data);
+	 *         RandomRegistry.random().nextBytes(data);
 	 *         return new BigInteger(data);
 	 *     },
 	 *     // Verify that bit 7 is set. (For illustration purpose.)
@@ -300,13 +300,13 @@ public final class Codecs {
 	 * {@snippet lang=java:
 	 * final Codec<int[], DoubleGene> codec = Codecs
 	 *     .ofVector(new DoubleRange(0, 100), 100)
-	 *     .map(ArrayConversions::doubleToIntArray);
+	 *     .map(v -> Arrays.stream(v).mapToInt(d -> (int)d).toArray());
 	 * }
 	 * If you want round the double values, you can use the following code.
 	 * {@snippet lang=java:
 	 * final Codec<int[], DoubleGene> codec = Codecs
 	 *     .ofVector(new DoubleRange(0, 100), 100)
-	 *     .map(ArrayConversions.doubleToIntArray(v -> (int)Math.round(v)));
+	 *     .map(v -> Arrays.stream(v).mapToInt(d -> (int)Math.round(d)).toArray());
 	 * }
 	 *
 	 * @param domain the domain of the vector values
@@ -483,13 +483,13 @@ public final class Codecs {
 	 * {@code validator} can verify it.
 	 * <p>
 	 * The following example shows a codec which creates and verifies
-	 * {@code BigInteger} object arrays.
+	 * {@code BigInteger} sequences.
 	 * {@snippet lang="java":
-	 * final Codec<BigInteger[], AnyGene<BigInteger>> codec = Codecs.of(
+	 * final Codec<ISeq<BigInteger>, AnyGene<BigInteger>> codec = Codecs.ofVector(
 	 *     // Create new random 'BigInteger' object.
 	 *     () -> {
 	 *         final byte[] data = new byte[100];
-	 *         RandomRegistry.getRandom().nextBytes(data);
+	 *         RandomRegistry.random().nextBytes(data);
 	 *         return new BigInteger(data);
 	 *     },
 	 *     // Verify that bit 7 is set. (For illustration purpose.)

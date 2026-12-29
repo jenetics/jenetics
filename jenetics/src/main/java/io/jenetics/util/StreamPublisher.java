@@ -150,12 +150,12 @@ public class StreamPublisher<T> extends SubmissionPublisher<T> {
 				);
 			}
 
-			_stream = stream.takeWhile(e -> _proceed.get());
+			_stream = stream.takeWhile(_ -> _proceed.get());
 			_thread = new Thread(() -> {
 				try {
 					_stream.forEach(this::submit);
 					close();
-				} catch(CancellationException e) {
+				} catch(CancellationException _) {
 					Thread.currentThread().interrupt();
 					close();
 				} catch (Throwable e) {

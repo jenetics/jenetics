@@ -49,7 +49,52 @@ dependencies {
 	jmh(libs.prngine)
 }
 
-tasks.test { dependsOn(tasks.compileJmhJava) }
+// TestNG group of the expensive statistical tests.
+val statistics = "statistics"
+
+tasks.test {
+	dependsOn(tasks.compileJmhJava)
+	useTestNG { excludeGroups(statistics) }
+}
+
+/**
+ * Runs the statistical tests, which are not part of the normal build. The seed
+ * and the p-value of the tests can be changed with the 'statisticsSeed' and the
+ * 'statisticsPValue' project properties.
+ */
+tasks.register<Test>("statisticalTest") {
+	group = LifecycleBasePlugin.VERIFICATION_GROUP
+	description = "Runs the expensive statistical tests."
+
+	testClassesDirs = sourceSets.test.get().output.classesDirs
+	classpath = sourceSets.test.get().runtimeClasspath
+	useTestNG { includeGroups(statistics) }
+	maxParallelForks = (Runtime.getRuntime().availableProcessors()/2).coerceIn(1, 8)
+
+	// Print the test count, for making skipped tests visible in the CI log.
+	addTestListener(object : TestListener {
+		override fun beforeSuite(suite: TestDescriptor) {}
+		override fun beforeTest(test: TestDescriptor) {}
+		override fun afterTest(test: TestDescriptor, result: TestResult) {}
+		override fun afterSuite(suite: TestDescriptor, result: TestResult) {
+			if (suite.parent == null) {
+				logger.lifecycle(
+					"Statistical tests: ${result.testCount} total, " +
+					"${result.failedTestCount} failed, " +
+					"${result.skippedTestCount} skipped."
+				)
+			}
+		}
+	})
+
+	// Not part of the coverage report.
+	extensions.configure<JacocoTaskExtension> { isEnabled = false }
+
+	providers.gradleProperty("statisticsSeed").orNull
+		?.let { systemProperty("io.jenetics.statistics.seed", it.toLong()) }
+	providers.gradleProperty("statisticsPValue").orNull
+		?.let { systemProperty("io.jenetics.statistics.pvalue", it.toDouble()) }
+}
 
 jmh {
 	includes.add(".*ProxySorterPerf.*")
